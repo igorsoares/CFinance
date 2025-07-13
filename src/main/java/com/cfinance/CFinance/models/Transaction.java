@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "transacoes")
 @Data
-public class Transacao {
+public class Transaction {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,14 +29,14 @@ public class Transacao {
 
     @ManyToOne
     @JoinColumn(name = "categoria_id")
-    private Categoria categoria;
+    private Category category;
 
     @Column(name = "data_transacao", nullable = false)
     private LocalDate dataTransacao;
 
     @ManyToOne
     @JoinColumn(name = "metodo_pagamento", nullable = false)
-    private MetodoPagamento metodoPagamento;
+    private PaymentMethod metodoPagamento;
 
     @Column(columnDefinition = "TEXT")
     private String observacoes;

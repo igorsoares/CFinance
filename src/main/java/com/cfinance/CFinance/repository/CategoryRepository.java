@@ -1,9 +1,9 @@
 package com.cfinance.CFinance.repository;
 
-import com.cfinance.CFinance.models.Transacao;
+import com.cfinance.CFinance.models.Category;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface TransacaoRepository extends JpaRepository<Transacao, Long> {
+public interface CategoryRepository extends JpaRepository<Category, Long> {
 }

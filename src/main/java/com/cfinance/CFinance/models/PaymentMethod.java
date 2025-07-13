@@ -9,7 +9,7 @@ import java.util.List;
 @Entity
 @Table(name = "metodo_pagamento")
 @Data
-public class MetodoPagamento {
+public class PaymentMethod {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,5 +28,5 @@ public class MetodoPagamento {
     private LocalDateTime createdAt = LocalDateTime.now();
 
     @OneToMany(mappedBy = "metodoPagamento")
-    private List<Transacao> transacoes;
+    private List<Transaction> transacoes;
 }
