@@ -1,11 +1,4 @@
 package com.cfinance.CFinance.dtos.output;
 
-import lombok.Data;
-
-@Data
-public class CategoryOutputDTO {
-    private String nome;
-    private String tipo;
-    private String descricao;
-    private Boolean ativo;
+public record CategoryOutputDTO(String nome, String tipo, String descricao, Boolean ativo) {
 }

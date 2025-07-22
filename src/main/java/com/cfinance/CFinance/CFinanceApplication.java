@@ -10,4 +10,7 @@ public class CFinanceApplication {
 		SpringApplication.run(CFinanceApplication.class, args);
 	}
 
+
+	
+
 }
