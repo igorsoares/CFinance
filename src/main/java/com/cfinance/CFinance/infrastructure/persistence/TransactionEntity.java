@@ -1,0 +1,173 @@
+package com.cfinance.CFinance.infrastructure.persistence;
+
+import jakarta.persistence.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "transactions")
+public class TransactionEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 255)
+    private String description;
+
+    @Column(name = "value_transaction", nullable = false, precision = 10, scale = 2)
+    private BigDecimal valueTransaction;
+
+    @Column(nullable = false, length = 10)
+    private String type;
+
+    @ManyToOne
+    @JoinColumn(name = "category_id")
+    private CategoryEntity categoryEntity;
+
+    @Column(name = "transaction_date", nullable = false)
+    private LocalDate transactionDate;
+
+    @ManyToOne
+    @JoinColumn(name = "payment_method", nullable = false)
+    private PaymentMethodEntity paymentMethod;
+
+    @Column(name = "observations", columnDefinition = "TEXT")
+    private String observations;
+
+    @Column(name = "is_installment")
+    private Boolean isInstallment;
+
+    @Column(name = "installment_uuid")
+    private String installmentUUID;
+
+    @Column(name = "installment_number")
+    private Long installmentNumber;
+
+    @Column(name = "total_installment")
+    private Long totalInstallment;
+
+    @Column(name = "created_at")
+    @CreationTimestamp
+    private LocalDateTime createdAt;
+
+    @Column(name = "updated_at")
+    @UpdateTimestamp
+    private LocalDateTime updatedAt;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public BigDecimal getValueTransaction() {
+        return valueTransaction;
+    }
+
+    public void setValueTransaction(BigDecimal valueTransaction) {
+        this.valueTransaction = valueTransaction;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public CategoryEntity getCategoryEntity() {
+        return categoryEntity;
+    }
+
+    public void setCategoryEntity(CategoryEntity categoryEntity) {
+        this.categoryEntity = categoryEntity;
+    }
+
+    public LocalDate getTransactionDate() {
+        return transactionDate;
+    }
+
+    public void setTransactionDate(LocalDate transactionDate) {
+        this.transactionDate = transactionDate;
+    }
+
+    public PaymentMethodEntity getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public void setPaymentMethod(PaymentMethodEntity paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
+
+    public String getObservations() {
+        return observations;
+    }
+
+    public void setObservations(String observations) {
+        this.observations = observations;
+    }
+
+    public Boolean getInstallment() {
+        return isInstallment;
+    }
+
+    public void setInstallment(Boolean installment) {
+        isInstallment = installment;
+    }
+
+    public String getInstallmentUUID() {
+        return installmentUUID;
+    }
+
+    public void setInstallmentUUID(String installmentUUID) {
+        this.installmentUUID = installmentUUID;
+    }
+
+    public Long getInstallmentNumber() {
+        return installmentNumber;
+    }
+
+    public void setInstallmentNumber(Long installmentNumber) {
+        this.installmentNumber = installmentNumber;
+    }
+
+    public Long getTotalInstallment() {
+        return totalInstallment;
+    }
+
+    public void setTotalInstallment(Long totalInstallment) {
+        this.totalInstallment = totalInstallment;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+}

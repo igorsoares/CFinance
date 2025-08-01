@@ -1,0 +1,59 @@
+package com.cfinance.CFinance.presentation;
+
+import com.cfinance.CFinance.application.usecases.transaction.CreateTransactionUseCase;
+import com.cfinance.CFinance.application.usecases.transaction.CurrentMonthTransactionSummaryUseCase;
+import com.cfinance.CFinance.application.usecases.transaction.NetBalanceByMonthAndYearUseCase;
+import com.cfinance.CFinance.core.views.NetMonthBalance;
+import com.cfinance.CFinance.presentation.dtos.response.CurrentMonthNetBalanceResponseDTO;
+import com.cfinance.CFinance.presentation.mappers.TransactionMapper;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/transaction")
+public class TransactionPresentation {
+    @Autowired
+    private CreateTransactionUseCase createTransactionUseCase;
+
+    @Autowired
+    private CurrentMonthTransactionSummaryUseCase currentMonthTransactionSummaryUseCase;
+
+    @Autowired
+    private NetBalanceByMonthAndYearUseCase netBalanceByMonthAndYearUseCase;
+
+    @Autowired
+    private TransactionMapper transactionMapper;
+
+    @PostMapping
+    public ResponseEntity<Void> saveNewTransaction() {
+        //createTransactionUseCase.execute();
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/current-month-net-balance")
+    public ResponseEntity<CurrentMonthNetBalanceResponseDTO> getCurrentMonthNetBalance() {
+        CurrentMonthNetBalanceResponseDTO responseDTO = null;
+        Optional<NetMonthBalance> currentMonthNetBalance = Optional.ofNullable(currentMonthTransactionSummaryUseCase.execute(1L));
+        if (currentMonthNetBalance.isPresent()) {
+            responseDTO = transactionMapper.currentMonthNetBalanceToResponse(currentMonthNetBalance.get());
+        }
+        return ResponseEntity.ok().body(responseDTO);
+    }
+
+    @GetMapping("/net-balance/{month}/{year}")
+    public ResponseEntity<CurrentMonthNetBalanceResponseDTO> getMonthBalanceByParameters(@PathVariable("month") @Min(value = 1, message = "Month value must be at least 1") @Max(value = 12, message = "Month value bust be at maximum 12") Long month,
+                                                                                         @PathVariable("year") Long year) {
+        NetMonthBalance netBalanceResponse = netBalanceByMonthAndYearUseCase.execute(1L, month, year);
+        if (netBalanceResponse != null) {
+            return ResponseEntity.ok().body(transactionMapper.currentMonthNetBalanceToResponse(netBalanceResponse));
+        }
+        return ResponseEntity.noContent().build();
+    }
+
+
+}
