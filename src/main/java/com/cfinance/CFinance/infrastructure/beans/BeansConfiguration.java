@@ -5,6 +5,7 @@ import com.cfinance.CFinance.application.usecases.transaction.CreateTransactionU
 import com.cfinance.CFinance.application.usecases.transaction.CurrentMonthTransactionSummaryUseCase;
 import com.cfinance.CFinance.application.usecases.transaction.NetBalanceByMonthAndYearUseCase;
 import com.cfinance.CFinance.core.gateway.CategoryGateway;
+import com.cfinance.CFinance.core.gateway.PaymentMethodGateway;
 import com.cfinance.CFinance.core.gateway.TransactionGateway;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,8 +14,9 @@ import org.springframework.context.annotation.Configuration;
 public class BeansConfiguration {
 
     @Bean
-    public CreateTransactionUseCase createTransactionUseCase(TransactionGateway transactionGateway) {
-        return new CreateTransactionUseCase(transactionGateway);
+    public CreateTransactionUseCase createTransactionUseCase(TransactionGateway transactionGateway, CategoryGateway categoryGateway
+            , PaymentMethodGateway paymentMethodGateway) {
+        return new CreateTransactionUseCase(transactionGateway, categoryGateway, paymentMethodGateway);
     }
 
     @Bean
@@ -23,12 +25,12 @@ public class BeansConfiguration {
     }
 
     @Bean
-    public CurrentMonthTransactionSummaryUseCase currentMonthTransactionSummaryUseCase(TransactionGateway transactionGateway){
+    public CurrentMonthTransactionSummaryUseCase currentMonthTransactionSummaryUseCase(TransactionGateway transactionGateway) {
         return new CurrentMonthTransactionSummaryUseCase(transactionGateway);
     }
 
     @Bean
-    public NetBalanceByMonthAndYearUseCase netBalanceByMonthAndYearUseCase(TransactionGateway transactionGateway){
+    public NetBalanceByMonthAndYearUseCase netBalanceByMonthAndYearUseCase(TransactionGateway transactionGateway) {
         return new NetBalanceByMonthAndYearUseCase(transactionGateway);
     }
 

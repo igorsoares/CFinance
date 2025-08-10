@@ -3,9 +3,12 @@ package com.cfinance.CFinance.presentation;
 import com.cfinance.CFinance.application.usecases.transaction.CreateTransactionUseCase;
 import com.cfinance.CFinance.application.usecases.transaction.CurrentMonthTransactionSummaryUseCase;
 import com.cfinance.CFinance.application.usecases.transaction.NetBalanceByMonthAndYearUseCase;
+import com.cfinance.CFinance.core.domain.Transaction;
 import com.cfinance.CFinance.core.views.NetMonthBalance;
+import com.cfinance.CFinance.presentation.dtos.request.TransactionInsertRequestDTO;
 import com.cfinance.CFinance.presentation.dtos.response.CurrentMonthNetBalanceResponseDTO;
 import com.cfinance.CFinance.presentation.mappers.TransactionMapper;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,8 +33,12 @@ public class TransactionPresentation {
     private TransactionMapper transactionMapper;
 
     @PostMapping
-    public ResponseEntity<Void> saveNewTransaction() {
-        //createTransactionUseCase.execute();
+    public ResponseEntity<Void> saveNewTransaction(
+            @RequestBody @Valid TransactionInsertRequestDTO transactionInsertRequestDTO
+    ) {
+        Transaction transactionDomain = transactionMapper.transactionInsertRequestDTOToTransactionEntity(transactionInsertRequestDTO);
+        createTransactionUseCase.execute(1L, transactionDomain);
+
         return ResponseEntity.ok().build();
     }
 

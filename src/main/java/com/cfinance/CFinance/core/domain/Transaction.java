@@ -1,14 +1,171 @@
 package com.cfinance.CFinance.core.domain;
 
+import com.cfinance.CFinance.core.domain.enums.TransactionType;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-public record Transaction(
-        Long id, String description, BigDecimal value, String type, Category category
-        , LocalDate dateTransaction, PaymentMethod paymentMethod
-        , Boolean isInstallment, String installmentUUID
-        , Long installmentNumber, Long totalInstallment, CreditCard creditCard
-        , String observations, LocalDateTime createdAt, LocalDateTime updatedAt
-) {
+public class Transaction {
+
+    private Long id;
+    private String description;
+    private BigDecimal valueTransaction;
+    private TransactionType type;
+    private Category category;
+    private LocalDate transactionDate;
+    private PaymentMethod paymentMethod;
+    private Boolean isInstallment;
+    private String installmentUUID;
+    private Long installmentNumber;
+    private Long totalInstallment;
+    private CreditCard creditCard;
+    private String observations;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+
+    public Transaction() {
+    }
+
+    public Transaction(Long id, String description, BigDecimal value, TransactionType type,
+                       Category category, LocalDate dateTransaction, PaymentMethod paymentMethod,
+                       Boolean isInstallment, String installmentUUID, Long installmentNumber,
+                       Long totalInstallment, CreditCard creditCard, String observations,
+                       LocalDateTime createdAt, LocalDateTime updatedAt) {
+        this.id = id;
+        this.description = description;
+        this.valueTransaction = value;
+        this.type = type;
+        this.category = category;
+        this.transactionDate = dateTransaction;
+        this.paymentMethod = paymentMethod;
+        this.isInstallment = isInstallment;
+        this.installmentUUID = installmentUUID;
+        this.installmentNumber = installmentNumber;
+        this.totalInstallment = totalInstallment;
+        this.creditCard = creditCard;
+        this.observations = observations;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public BigDecimal getValueTransaction() {
+        return valueTransaction;
+    }
+
+    public void setValueTransaction(BigDecimal valueTransaction) {
+        this.valueTransaction = valueTransaction;
+    }
+
+    public TransactionType getType() {
+        return type;
+    }
+
+    public void setType(TransactionType type) {
+        this.type = type;
+    }
+
+    public Category getCategory() {
+        return category;
+    }
+
+    public void setCategory(Category category) {
+        this.category = category;
+    }
+
+    public LocalDate getTransactionDate() {
+        return transactionDate;
+    }
+
+    public void setTransactionDate(LocalDate transactionDate) {
+        this.transactionDate = transactionDate;
+    }
+
+    public PaymentMethod getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public void setPaymentMethod(PaymentMethod paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
+
+    public Boolean getInstallment() {
+        return isInstallment;
+    }
+
+    public void setInstallment(Boolean installment) {
+        isInstallment = installment;
+    }
+
+    public String getInstallmentUUID() {
+        return installmentUUID;
+    }
+
+    public void setInstallmentUUID(String installmentUUID) {
+        this.installmentUUID = installmentUUID;
+    }
+
+    public Long getInstallmentNumber() {
+        return installmentNumber;
+    }
+
+    public void setInstallmentNumber(Long installmentNumber) {
+        this.installmentNumber = installmentNumber;
+    }
+
+    public Long getTotalInstallment() {
+        return totalInstallment;
+    }
+
+    public void setTotalInstallment(Long totalInstallment) {
+        this.totalInstallment = totalInstallment;
+    }
+
+    public CreditCard getCreditCard() {
+        return creditCard;
+    }
+
+    public void setCreditCard(CreditCard creditCard) {
+        this.creditCard = creditCard;
+    }
+
+    public String getObservations() {
+        return observations;
+    }
+
+    public void setObservations(String observations) {
+        this.observations = observations;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
 }

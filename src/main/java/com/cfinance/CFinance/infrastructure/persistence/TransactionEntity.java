@@ -1,8 +1,12 @@
 package com.cfinance.CFinance.infrastructure.persistence;
 
+import com.cfinance.CFinance.core.domain.enums.TransactionType;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.Type;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -22,8 +26,10 @@ public class TransactionEntity {
     @Column(name = "value_transaction", nullable = false, precision = 10, scale = 2)
     private BigDecimal valueTransaction;
 
-    @Column(nullable = false, length = 10)
-    private String type;
+    @Column(name = "type", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    private TransactionType type;
 
     @ManyToOne
     @JoinColumn(name = "category_id")
@@ -50,6 +56,10 @@ public class TransactionEntity {
 
     @Column(name = "total_installment")
     private Long totalInstallment;
+
+//    @ManyToOne
+//    @JoinColumn(name = "credit_card")
+//    private CreditCardEntity creditCard;
 
     @Column(name = "created_at")
     @CreationTimestamp
@@ -83,11 +93,11 @@ public class TransactionEntity {
         this.valueTransaction = valueTransaction;
     }
 
-    public String getType() {
+    public TransactionType getType() {
         return type;
     }
 
-    public void setType(String type) {
+    public void setType(TransactionType type) {
         this.type = type;
     }
 

@@ -3,7 +3,9 @@ package com.cfinance.CFinance.infrastructure.repositories;
 import com.cfinance.CFinance.core.domain.Transaction;
 import com.cfinance.CFinance.core.gateway.TransactionGateway;
 import com.cfinance.CFinance.core.views.NetMonthBalance;
+import com.cfinance.CFinance.infrastructure.mappers.TransactionMapperInfra;
 import com.cfinance.CFinance.infrastructure.repositories.jpa.TransactionRepositoryJpa;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -12,15 +14,15 @@ import java.util.Optional;
 @Repository
 public class TransactionGatewayImpl implements TransactionGateway {
 
-    private final TransactionRepositoryJpa transactionRepositoryJpa;
+    @Autowired
+    private TransactionRepositoryJpa transactionRepositoryJpa;
 
-    public TransactionGatewayImpl(TransactionRepositoryJpa transactionRepositoryJpa) {
-        this.transactionRepositoryJpa = transactionRepositoryJpa;
-    }
+    @Autowired
+    private TransactionMapperInfra transactionMapperInfra;
 
     @Override
-    public Transaction save(Transaction transaction) {
-        return null;
+    public void save(Transaction transaction) {
+        transactionRepositoryJpa.save(transactionMapperInfra.domainToEntity(transaction));
     }
 
     @Override

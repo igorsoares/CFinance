@@ -9,11 +9,6 @@ import org.springframework.stereotype.Component;
 @Mapper(componentModel = "spring")
 public class CategoryMapper {
 
-    public Category entityToDomain(CategoryEntity categoryEntity) {
-        Category category = new Category(categoryEntity.getId(), categoryEntity.getUserId(), categoryEntity.getName(), categoryEntity.getDescription(), categoryEntity.getActive(), categoryEntity.getCreatedAt());
-        return category;
-    }
-
     public CategoryResponseDTO domainToResponseDto(Category category) {
         return new CategoryResponseDTO(category.id(), category.name(), category.description(), category.active());
     }
