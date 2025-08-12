@@ -26,8 +26,11 @@ public class TransactionGatewayImpl implements TransactionGateway {
     }
 
     @Override
-    public List<Transaction> listAllByUser(Long idUser) {
-        return List.of();
+    public List<Transaction> findAllTransactionsCurrentMonth(Long idUser) {
+        return transactionRepositoryJpa.findCurrentMonthTransactionsByUser()
+                .stream()
+                .map(transactionMapperInfra::entityToDomain)
+                .toList();
     }
 
     @Override

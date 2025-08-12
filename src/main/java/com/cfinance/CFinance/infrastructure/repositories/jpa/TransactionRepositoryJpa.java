@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -37,5 +38,13 @@ public interface TransactionRepositoryJpa extends JpaRepository<TransactionEntit
               AND EXTRACT(YEAR FROM tr.transactionDate) = :year
     """)
     NetMonthBalance getCustomMonthNetBalance(Long month, Long year);
+
+    @Query("""
+    SELECT tr FROM TransactionEntity tr
+    WHERE
+        EXTRACT(MONTH FROM tr.transactionDate) = EXTRACT(MONTH FROM CURRENT_TIMESTAMP)
+        AND EXTRACT(YEAR FROM tr.transactionDate) = EXTRACT(YEAR FROM CURRENT_TIMESTAMP)
+    """)
+    List<TransactionEntity> findCurrentMonthTransactionsByUser();
 
 }

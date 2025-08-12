@@ -3,7 +3,6 @@ package com.cfinance.CFinance.core.domain;
 import com.cfinance.CFinance.core.domain.enums.TransactionType;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class Transaction {
@@ -13,7 +12,7 @@ public class Transaction {
     private BigDecimal valueTransaction;
     private TransactionType type;
     private Category category;
-    private LocalDate transactionDate;
+    private LocalDateTime transactionDate;
     private PaymentMethod paymentMethod;
     private Boolean isInstallment;
     private String installmentUUID;
@@ -28,7 +27,7 @@ public class Transaction {
     }
 
     public Transaction(Long id, String description, BigDecimal value, TransactionType type,
-                       Category category, LocalDate dateTransaction, PaymentMethod paymentMethod,
+                       Category category, LocalDateTime dateTransaction, PaymentMethod paymentMethod,
                        Boolean isInstallment, String installmentUUID, Long installmentNumber,
                        Long totalInstallment, CreditCard creditCard, String observations,
                        LocalDateTime createdAt, LocalDateTime updatedAt) {
@@ -89,11 +88,11 @@ public class Transaction {
         this.category = category;
     }
 
-    public LocalDate getTransactionDate() {
+    public LocalDateTime getTransactionDate() {
         return transactionDate;
     }
 
-    public void setTransactionDate(LocalDate transactionDate) {
+    public void setTransactionDate(LocalDateTime transactionDate) {
         this.transactionDate = transactionDate;
     }
 

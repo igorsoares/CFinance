@@ -10,6 +10,8 @@ import com.cfinance.CFinance.core.gateway.CategoryGateway;
 import com.cfinance.CFinance.core.gateway.PaymentMethodGateway;
 import com.cfinance.CFinance.core.gateway.TransactionGateway;
 
+import java.time.LocalDateTime;
+
 public class CreateTransactionUseCase {
 
     private final TransactionGateway transactionGateway;
@@ -24,6 +26,10 @@ public class CreateTransactionUseCase {
     }
 
     public void execute(Long idUser, Transaction transaction) {
+        if (transaction.getTransactionDate() == null) {
+            transaction.setTransactionDate(LocalDateTime.now());
+        }
+
         transaction.setCategory(checkCategory(idUser, transaction));
         transaction.setPaymentMethod(checkPaymentMethod(transaction.getPaymentMethod().id()));
         checkIsInstallment(idUser, transaction);

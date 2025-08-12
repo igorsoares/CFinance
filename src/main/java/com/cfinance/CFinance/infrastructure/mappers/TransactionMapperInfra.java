@@ -11,6 +11,9 @@ import org.mapstruct.Mapping;
 public interface TransactionMapperInfra {
     CurrentMonthNetBalanceResponseDTO currentMonthNetBalanceToResponse(NetMonthBalance netMonthBalance);
 
-    @Mapping(source = "category", target = "categoryEntity")
+    @Mapping(source = "category", target = "category")
     TransactionEntity domainToEntity(Transaction transaction);
+
+    @Mapping(source = "category", target = "category")
+    Transaction entityToDomain(TransactionEntity transactionEntity);
 }

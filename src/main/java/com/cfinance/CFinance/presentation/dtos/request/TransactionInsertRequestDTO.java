@@ -7,6 +7,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class TransactionInsertRequestDTO {
     @NotBlank(message = "Description is required.")
@@ -19,7 +20,7 @@ public class TransactionInsertRequestDTO {
     @NotNull(message = "Category is required.")
     private Long category;
     @NotNull(message = "Date of transaction is required.")
-    private LocalDate transactionDate;
+    private LocalDateTime transactionDate;
     @NotNull(message = "Payment method is required.")
     private Long paymentMethodId;
     @NotNull(message = "'Is installment' is required.")
@@ -32,7 +33,7 @@ public class TransactionInsertRequestDTO {
     public TransactionInsertRequestDTO() {
     }
 
-    public TransactionInsertRequestDTO(String description, BigDecimal valueTransaction, TransactionType type, Long category, LocalDate transactionDate, Long paymentMethodId, Boolean isInstallment, Long installmentNumber, Long totalInstallment, Long creditCardId, String observations) {
+    public TransactionInsertRequestDTO(String description, BigDecimal valueTransaction, TransactionType type, Long category, LocalDateTime transactionDate, Long paymentMethodId, Boolean isInstallment, Long installmentNumber, Long totalInstallment, Long creditCardId, String observations) {
         this.description = description;
         this.valueTransaction = valueTransaction;
         this.type = type;
@@ -78,11 +79,11 @@ public class TransactionInsertRequestDTO {
         this.category = category;
     }
 
-    public LocalDate getTransactionDate() {
+    public LocalDateTime getTransactionDate() {
         return transactionDate;
     }
 
-    public void setTransactionDate(LocalDate transactionDate) {
+    public void setTransactionDate(LocalDateTime transactionDate) {
         this.transactionDate = transactionDate;
     }
 

@@ -2,11 +2,13 @@ package com.cfinance.CFinance.presentation;
 
 import com.cfinance.CFinance.application.usecases.transaction.CreateTransactionUseCase;
 import com.cfinance.CFinance.application.usecases.transaction.CurrentMonthTransactionSummaryUseCase;
+import com.cfinance.CFinance.application.usecases.transaction.GetCurrentMonthTransactionsUseCase;
 import com.cfinance.CFinance.application.usecases.transaction.NetBalanceByMonthAndYearUseCase;
 import com.cfinance.CFinance.core.domain.Transaction;
 import com.cfinance.CFinance.core.views.NetMonthBalance;
 import com.cfinance.CFinance.presentation.dtos.request.TransactionInsertRequestDTO;
 import com.cfinance.CFinance.presentation.dtos.response.CurrentMonthNetBalanceResponseDTO;
+import com.cfinance.CFinance.presentation.dtos.response.TransactionResponseDTO;
 import com.cfinance.CFinance.presentation.mappers.TransactionMapper;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -15,6 +17,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -30,6 +34,9 @@ public class TransactionPresentation {
     private NetBalanceByMonthAndYearUseCase netBalanceByMonthAndYearUseCase;
 
     @Autowired
+    private GetCurrentMonthTransactionsUseCase getCurrentMonthTransactionsUseCase;
+
+    @Autowired
     private TransactionMapper transactionMapper;
 
     @PostMapping
@@ -40,6 +47,15 @@ public class TransactionPresentation {
         createTransactionUseCase.execute(1L, transactionDomain);
 
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping
+    public ResponseEntity<List<TransactionResponseDTO>> findAllTransactionsCurrentMonth() {
+        List<Transaction> transactions = getCurrentMonthTransactionsUseCase.execute(null);
+        if (transactions.isEmpty()) {
+            return ResponseEntity.ok(new ArrayList<>());
+        }
+        return ResponseEntity.ok(transactions.stream().map(transactionMapper::transactionEntityToTransactionResponseDto).toList());
     }
 
     @GetMapping("/current-month-net-balance")
