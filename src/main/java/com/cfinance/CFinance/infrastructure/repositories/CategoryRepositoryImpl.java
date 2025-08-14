@@ -5,7 +5,6 @@ import com.cfinance.CFinance.core.gateway.CategoryGateway;
 import com.cfinance.CFinance.infrastructure.mappers.CategoryMapperInfra;
 import com.cfinance.CFinance.infrastructure.persistence.CategoryEntity;
 import com.cfinance.CFinance.infrastructure.repositories.jpa.CategoryRepositoryJpa;
-import com.cfinance.CFinance.presentation.mappers.CategoryMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 

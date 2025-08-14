@@ -1,5 +1,6 @@
 package com.cfinance.CFinance.infrastructure.beans;
 
+import com.cfinance.CFinance.application.usecases.ListAllPaymentMethodsUseCase;
 import com.cfinance.CFinance.application.usecases.category.ListAllCategoriesByUserUsecase;
 import com.cfinance.CFinance.application.usecases.transaction.CreateTransactionUseCase;
 import com.cfinance.CFinance.application.usecases.transaction.CurrentMonthTransactionSummaryUseCase;
@@ -40,4 +41,8 @@ public class BeansConfiguration {
         return new GetCurrentMonthTransactionsUseCase(transactionGateway);
     }
 
+    @Bean
+    public ListAllPaymentMethodsUseCase listAllPaymentMethodsUseCase(PaymentMethodGateway paymentMethodGateway) {
+        return new ListAllPaymentMethodsUseCase(paymentMethodGateway);
+    }
 }

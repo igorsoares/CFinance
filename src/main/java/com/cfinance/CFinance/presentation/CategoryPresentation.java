@@ -2,7 +2,7 @@ package com.cfinance.CFinance.presentation;
 
 import com.cfinance.CFinance.application.usecases.category.ListAllCategoriesByUserUsecase;
 import com.cfinance.CFinance.core.domain.Category;
-import com.cfinance.CFinance.presentation.mappers.CategoryMapper;
+import com.cfinance.CFinance.presentation.mappers.CategoryPresentationMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,7 +18,7 @@ public class CategoryPresentation {
     @Autowired
     private ListAllCategoriesByUserUsecase listAllCategoriesByUserUsecase;
     @Autowired
-    private CategoryMapper categoryMapper;
+    private CategoryPresentationMapper categoryPresentationMapper;
 
 
     // TODO implementar ThreadLocalStorage
@@ -27,7 +27,8 @@ public class CategoryPresentation {
         List<Category> categoryEntities = listAllCategoriesByUserUsecase.execute(idUser);
         if (categoryEntities.isEmpty())
             return ResponseEntity.noContent().build();
-        return ResponseEntity.ok().body(categoryEntities.stream().map(categoryMapper::domainToResponseDto).toList());
+
+        return ResponseEntity.ok().body(categoryEntities.stream().map(categoryPresentationMapper::domainToResponseDto).toList());
     }
 
 

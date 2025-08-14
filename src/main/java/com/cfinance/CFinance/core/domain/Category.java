@@ -2,5 +2,66 @@ package com.cfinance.CFinance.core.domain;
 
 import java.time.LocalDateTime;
 
-public record Category(Long id, Long idUser, String name, String description, Boolean active, LocalDateTime createdAt) {
+public class Category {
+    private Long id;
+    private Long idUser;
+    private String name;
+    private String description;
+    private Boolean active;
+    private LocalDateTime createdAt;
+
+    public Category(Long id) {
+        this.id = id;
+    }
+
+    public Category() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Long getIdUser() {
+        return idUser;
+    }
+
+    public void setIdUser(Long idUser) {
+        this.idUser = idUser;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public Boolean getActive() {
+        return active;
+    }
+
+    public void setActive(Boolean active) {
+        this.active = active;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
 }

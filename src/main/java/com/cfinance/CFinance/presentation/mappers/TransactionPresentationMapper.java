@@ -13,7 +13,7 @@ import org.mapstruct.Mapping;
 import org.mapstruct.Mappings;
 
 @Mapper(componentModel = "spring")
-public interface TransactionMapper {
+public interface TransactionPresentationMapper {
     @Mapping(source = "paymentMethod", target = "paymentMethod")
     TransactionResponseDTO transactionEntityToTransactionResponseDto(Transaction transaction);
 
@@ -30,23 +30,21 @@ public interface TransactionMapper {
         if (creditCardId == null) {
             return null;
         }
-        return new CreditCard(creditCardId, null, null, null
-                , null, null, null, null,
-                null, null, null);
+        return new CreditCard(creditCardId);
     }
 
     default Category categoryFromId(Long categoryId) {
         if (categoryId == null) {
             return null;
         }
-        return new Category(categoryId, null, null, null, null, null);
+        return new Category(categoryId);
     }
 
     default PaymentMethod paymentMethodFromId(Long paymentMethodId) {
         if (paymentMethodId == null) {
             return null;
         }
-        return new PaymentMethod(paymentMethodId, null, null, null, null);
+        return new PaymentMethod(paymentMethodId);
     }
 
 

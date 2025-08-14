@@ -9,7 +9,7 @@ import com.cfinance.CFinance.core.views.NetMonthBalance;
 import com.cfinance.CFinance.presentation.dtos.request.TransactionInsertRequestDTO;
 import com.cfinance.CFinance.presentation.dtos.response.CurrentMonthNetBalanceResponseDTO;
 import com.cfinance.CFinance.presentation.dtos.response.TransactionResponseDTO;
-import com.cfinance.CFinance.presentation.mappers.TransactionMapper;
+import com.cfinance.CFinance.presentation.mappers.TransactionPresentationMapper;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -37,13 +37,13 @@ public class TransactionPresentation {
     private GetCurrentMonthTransactionsUseCase getCurrentMonthTransactionsUseCase;
 
     @Autowired
-    private TransactionMapper transactionMapper;
+    private TransactionPresentationMapper transactionPresentationMapper;
 
     @PostMapping
     public ResponseEntity<Void> saveNewTransaction(
             @RequestBody @Valid TransactionInsertRequestDTO transactionInsertRequestDTO
     ) {
-        Transaction transactionDomain = transactionMapper.transactionInsertRequestDTOToTransactionEntity(transactionInsertRequestDTO);
+        Transaction transactionDomain = transactionPresentationMapper.transactionInsertRequestDTOToTransactionEntity(transactionInsertRequestDTO);
         createTransactionUseCase.execute(1L, transactionDomain);
 
         return ResponseEntity.ok().build();
@@ -55,7 +55,7 @@ public class TransactionPresentation {
         if (transactions.isEmpty()) {
             return ResponseEntity.ok(new ArrayList<>());
         }
-        return ResponseEntity.ok(transactions.stream().map(transactionMapper::transactionEntityToTransactionResponseDto).toList());
+        return ResponseEntity.ok(transactions.stream().map(transactionPresentationMapper::transactionEntityToTransactionResponseDto).toList());
     }
 
     @GetMapping("/current-month-net-balance")
@@ -63,7 +63,7 @@ public class TransactionPresentation {
         CurrentMonthNetBalanceResponseDTO responseDTO = null;
         Optional<NetMonthBalance> currentMonthNetBalance = Optional.ofNullable(currentMonthTransactionSummaryUseCase.execute(1L));
         if (currentMonthNetBalance.isPresent()) {
-            responseDTO = transactionMapper.currentMonthNetBalanceToResponse(currentMonthNetBalance.get());
+            responseDTO = transactionPresentationMapper.currentMonthNetBalanceToResponse(currentMonthNetBalance.get());
         }
         return ResponseEntity.ok().body(responseDTO);
     }
@@ -73,7 +73,7 @@ public class TransactionPresentation {
                                                                                          @PathVariable("year") Long year) {
         NetMonthBalance netBalanceResponse = netBalanceByMonthAndYearUseCase.execute(1L, month, year);
         if (netBalanceResponse != null) {
-            return ResponseEntity.ok().body(transactionMapper.currentMonthNetBalanceToResponse(netBalanceResponse));
+            return ResponseEntity.ok().body(transactionPresentationMapper.currentMonthNetBalanceToResponse(netBalanceResponse));
         }
         return ResponseEntity.noContent().build();
     }

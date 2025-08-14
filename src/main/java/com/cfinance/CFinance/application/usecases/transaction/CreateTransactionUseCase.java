@@ -18,6 +18,7 @@ public class CreateTransactionUseCase {
     private final CategoryGateway categoryGateway;
     private final PaymentMethodGateway paymentMethodGateway;
 
+
     public CreateTransactionUseCase(TransactionGateway transactionGateway, CategoryGateway categoryGateway
             , PaymentMethodGateway paymentMethodGateway) {
         this.transactionGateway = transactionGateway;
@@ -31,14 +32,19 @@ public class CreateTransactionUseCase {
         }
 
         transaction.setCategory(checkCategory(idUser, transaction));
-        transaction.setPaymentMethod(checkPaymentMethod(transaction.getPaymentMethod().id()));
-        checkIsInstallment(idUser, transaction);
+        transaction.setPaymentMethod(checkPaymentMethod(transaction.getPaymentMethod().getId()));
+        if (transaction.getInstallment()) {
+            checkIsInstallment(idUser, transaction);
+        }
 
         transactionGateway.save(transaction);
     }
 
     private void checkIsInstallment(Long idUser, Transaction transaction) {
         // TODO check installment. Valid credit card (As well as limit etc).
+
+
+
     }
 
     private PaymentMethod checkPaymentMethod(Long paymentId) {
@@ -56,9 +62,9 @@ public class CreateTransactionUseCase {
     }
 
     private Category checkCategory(Long idUser, Transaction transaction) {
-        Category category = categoryGateway.findById(idUser, transaction.getCategory().id());
+        Category category = categoryGateway.findById(idUser, transaction.getCategory().getId());
 
-        if (category != null && !category.active()) {
+        if (category != null && !category.getActive()) {
             throw new DisabledCategoryException();
         } else if (category == null) {
             throw new CategoryDoesNotExists();
