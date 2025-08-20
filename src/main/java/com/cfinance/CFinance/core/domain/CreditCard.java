@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 
 public class CreditCard {
     private Long id;
-    private Long idUser;
+    private User user;
     private String name;
     private String description;
     private BigDecimal totalLimit;
@@ -24,9 +24,9 @@ public class CreditCard {
         this.id = id;
     }
 
-    public CreditCard(Long id, Long idUser, String name, String description, BigDecimal totalLimit, BigDecimal availableLimit, BigDecimal usedLimit, LocalDate dueDay, LocalDate closingDay, LocalDateTime dtCreated, LocalDateTime dtUpdate) {
+    public CreditCard(Long id, User user, String name, String description, BigDecimal totalLimit, BigDecimal availableLimit, BigDecimal usedLimit, LocalDate dueDay, LocalDate closingDay, LocalDateTime dtCreated, LocalDateTime dtUpdate) {
         this.id = id;
-        this.idUser = idUser;
+        this.user = user;
         this.name = name;
         this.description = description;
         this.totalLimit = totalLimit;
@@ -46,12 +46,12 @@ public class CreditCard {
         this.id = id;
     }
 
-    public Long getIdUser() {
-        return idUser;
+    public User getUser() {
+        return user;
     }
 
-    public void setIdUser(Long idUser) {
-        this.idUser = idUser;
+    public void setUser(User user) {
+        this.user = user;
     }
 
     public String getName() {

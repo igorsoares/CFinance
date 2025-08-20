@@ -16,11 +16,9 @@ public class CreditCardEntity {
     @Column(name = "id")
     private Long id;
 
-    //@ManyToOne
-    //@JoinColumn(name = "id_user")
-    //private User idUser;
-    @Column(name = "id_user", nullable = false)
-    private Long idUser;
+    @ManyToOne
+    @JoinColumn(name = "id_user")
+    private User idUser;
 
     @Column(name = "name")
     private String name;

@@ -1,7 +1,14 @@
 package com.cfinance.CFinance.application.usecases.creditcards;
 
 import com.cfinance.CFinance.core.domain.CreditCard;
+import com.cfinance.CFinance.core.exceptions.InvalidUserIdException;
+import com.cfinance.CFinance.core.exceptions.creditcard.CreditCardTotalLimitLessOrEqualZero;
+import com.cfinance.CFinance.core.exceptions.creditcard.InvalidCreditCardDescription;
+import com.cfinance.CFinance.core.exceptions.creditcard.InvalidCreditCardName;
+import com.cfinance.CFinance.core.exceptions.creditcard.InvalidUsedLimitCreditCard;
 import com.cfinance.CFinance.core.gateway.CreditCardGateway;
+
+import java.math.BigDecimal;
 
 public class AddNewCreditCardUseCase {
     private final CreditCardGateway creditCardGateway;
@@ -10,8 +17,29 @@ public class AddNewCreditCardUseCase {
         this.creditCardGateway = creditCardGateway;
     }
 
-    void execute(CreditCard creditCard) {
+    public void execute(CreditCard creditCard) {
+        if (creditCard.getUser() == null || creditCard.getUser().getId() == null) {
+            throw new InvalidUserIdException("Invalid user id");
+        }
 
-        creditCardGateway.saveCreditCard(1L, creditCard);
+        if (creditCard.getName().isEmpty()) {
+            throw new InvalidCreditCardName();
+        }
+
+        if (creditCard.getDescription().isEmpty()) {
+            throw new InvalidCreditCardDescription();
+        }
+
+        if (creditCard.getTotalLimit().compareTo(BigDecimal.ONE) < 0) {
+            throw new CreditCardTotalLimitLessOrEqualZero();
+        }
+
+        if (creditCard.getUsedLimit().compareTo(BigDecimal.ZERO) == -1) {
+            throw new InvalidUsedLimitCreditCard();
+        }
+
+        // TODO add more validations (due and closing day)
+
+        creditCardGateway.saveCreditCard(creditCard);
     }
 }

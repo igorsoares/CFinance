@@ -1,4 +1,4 @@
-package com.cfinance.CFinance.core.exceptions;
+package com.cfinance.CFinance.core.exceptions.category;
 
 public class CategoryDoesNotExists extends RuntimeException{
 

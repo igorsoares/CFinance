@@ -19,7 +19,6 @@ public class TransactionInsertRequestDTO {
     private TransactionType type;
     @NotNull(message = "Category is required.")
     private Long category;
-    @NotNull(message = "Date of transaction is required.")
     private LocalDateTime transactionDate;
     @NotNull(message = "Payment method is required.")
     private Long paymentMethodId;
