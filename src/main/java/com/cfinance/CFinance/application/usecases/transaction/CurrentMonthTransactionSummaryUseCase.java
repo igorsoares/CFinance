@@ -1,16 +1,19 @@
 package com.cfinance.CFinance.application.usecases.transaction;
 
+import com.cfinance.CFinance.application.usecases.interfaces.ICurrentMonthTransactionSummary;
+import com.cfinance.CFinance.core.domain.User;
 import com.cfinance.CFinance.core.gateway.TransactionGateway;
 import com.cfinance.CFinance.core.views.NetMonthBalance;
 
-public class CurrentMonthTransactionSummaryUseCase {
+public class CurrentMonthTransactionSummaryUseCase implements ICurrentMonthTransactionSummary {
     private final TransactionGateway transactionGateway;
 
     public CurrentMonthTransactionSummaryUseCase(TransactionGateway transactionGateway) {
         this.transactionGateway = transactionGateway;
     }
 
-    public NetMonthBalance execute(Long idUser) {
-        return transactionGateway.currentMonthNetBalance(idUser).orElse(null);
+    @Override
+    public NetMonthBalance execute(User user) {
+        return transactionGateway.currentMonthNetBalance(user.getId()).orElse(null);
     }
 }

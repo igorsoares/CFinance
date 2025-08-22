@@ -18,3 +18,9 @@ spring:
     locales: classpath:db/migration
     baseline-on-migrate: true
     baseline-version: '0'
+
+api:
+  name: ${API_NAME:c-finance}
+  security:
+    token:
+      secret: ${JWT_SECRET:jwt_secret_token}

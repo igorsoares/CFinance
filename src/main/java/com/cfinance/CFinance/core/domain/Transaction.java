@@ -11,6 +11,7 @@ public class Transaction {
     private String description;
     private BigDecimal valueTransaction;
     private TransactionType type;
+    private User user;
     private Category category;
     private LocalDateTime transactionDate;
     private PaymentMethod paymentMethod;
@@ -26,17 +27,14 @@ public class Transaction {
     public Transaction() {
     }
 
-    public Transaction(Long id, String description, BigDecimal value, TransactionType type,
-                       Category category, LocalDateTime dateTransaction, PaymentMethod paymentMethod,
-                       Boolean isInstallment, String installmentUUID, Long installmentNumber,
-                       Long totalInstallment, CreditCard creditCard, String observations,
-                       LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public Transaction(Long id, String description, BigDecimal valueTransaction, TransactionType type, User user, Category category, LocalDateTime transactionDate, PaymentMethod paymentMethod, Boolean isInstallment, String installmentUUID, Long installmentNumber, Long totalInstallment, CreditCard creditCard, String observations, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.description = description;
-        this.valueTransaction = value;
+        this.valueTransaction = valueTransaction;
         this.type = type;
+        this.user = user;
         this.category = category;
-        this.transactionDate = dateTransaction;
+        this.transactionDate = transactionDate;
         this.paymentMethod = paymentMethod;
         this.isInstallment = isInstallment;
         this.installmentUUID = installmentUUID;
@@ -46,6 +44,14 @@ public class Transaction {
         this.observations = observations;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 
     public Long getId() {

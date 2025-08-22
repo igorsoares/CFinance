@@ -18,7 +18,7 @@ public class CreditCardEntity {
 
     @ManyToOne
     @JoinColumn(name = "id_user")
-    private User idUser;
+    private UserEntity user;
 
     @Column(name = "name")
     private String name;
@@ -49,12 +49,12 @@ public class CreditCardEntity {
         this.id = id;
     }
 
-    public Long getIdUser() {
-        return idUser;
+    public UserEntity getUser() {
+        return user;
     }
 
-    public void setIdUser(Long idUser) {
-        this.idUser = idUser;
+    public void setUser(UserEntity user) {
+        this.user = user;
     }
 
     public String getName() {

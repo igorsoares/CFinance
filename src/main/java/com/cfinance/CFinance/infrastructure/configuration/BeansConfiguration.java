@@ -1,12 +1,14 @@
-package com.cfinance.CFinance.infrastructure.beans;
+package com.cfinance.CFinance.infrastructure.configuration;
 
-import com.cfinance.CFinance.application.usecases.ListAllPaymentMethodsUseCase;
 import com.cfinance.CFinance.application.usecases.category.ListAllCategoriesByUserUsecase;
 import com.cfinance.CFinance.application.usecases.creditcards.AddNewCreditCardUseCase;
+import com.cfinance.CFinance.application.usecases.interfaces.IAuthService;
+import com.cfinance.CFinance.application.usecases.paymentmethod.ListAllPaymentMethodsUseCase;
 import com.cfinance.CFinance.application.usecases.transaction.CreateTransactionUseCase;
 import com.cfinance.CFinance.application.usecases.transaction.CurrentMonthTransactionSummaryUseCase;
 import com.cfinance.CFinance.application.usecases.transaction.GetCurrentMonthTransactionsUseCase;
 import com.cfinance.CFinance.application.usecases.transaction.NetBalanceByMonthAndYearUseCase;
+import com.cfinance.CFinance.application.usecases.user.AuthenticationUseCase;
 import com.cfinance.CFinance.core.gateway.CategoryGateway;
 import com.cfinance.CFinance.core.gateway.CreditCardGateway;
 import com.cfinance.CFinance.core.gateway.PaymentMethodGateway;
@@ -51,5 +53,10 @@ public class BeansConfiguration {
     @Bean
     public AddNewCreditCardUseCase addNewCreditCardUseCase(CreditCardGateway creditCardGateway) {
         return new AddNewCreditCardUseCase(creditCardGateway);
+    }
+
+    @Bean
+    public AuthenticationUseCase authenticationUseCase(IAuthService authService) {
+        return new AuthenticationUseCase(authService);
     }
 }

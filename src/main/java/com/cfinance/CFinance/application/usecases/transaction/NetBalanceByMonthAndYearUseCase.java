@@ -1,11 +1,11 @@
 package com.cfinance.CFinance.application.usecases.transaction;
 
+import com.cfinance.CFinance.application.usecases.interfaces.INetBalanceByMonthAndYear;
+import com.cfinance.CFinance.core.domain.User;
 import com.cfinance.CFinance.core.gateway.TransactionGateway;
 import com.cfinance.CFinance.core.views.NetMonthBalance;
 
-import java.util.Optional;
-
-public class NetBalanceByMonthAndYearUseCase {
+public class NetBalanceByMonthAndYearUseCase implements INetBalanceByMonthAndYear {
 
     private final TransactionGateway transactionGateway;
 
@@ -13,8 +13,9 @@ public class NetBalanceByMonthAndYearUseCase {
         this.transactionGateway = transactionGateway;
     }
 
-    public NetMonthBalance execute(Long idUser, Long month, Long year) {
-        return transactionGateway.customNetBalanceByMonthAndYear(idUser, month, year);
+    @Override
+    public NetMonthBalance execute(User user, Long month, Long year) {
+        return transactionGateway.customNetBalanceByMonthAndYear(user.getId(), month, year);
     }
 
 }

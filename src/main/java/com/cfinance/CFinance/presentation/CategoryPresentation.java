@@ -2,11 +2,11 @@ package com.cfinance.CFinance.presentation;
 
 import com.cfinance.CFinance.application.usecases.category.ListAllCategoriesByUserUsecase;
 import com.cfinance.CFinance.core.domain.Category;
+import com.cfinance.CFinance.core.domain.User;
 import com.cfinance.CFinance.presentation.mappers.CategoryPresentationMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -21,10 +21,10 @@ public class CategoryPresentation {
     private CategoryPresentationMapper categoryPresentationMapper;
 
 
-    // TODO implementar ThreadLocalStorage
-    @GetMapping("/findAllByUser/{idUser}")
-    public ResponseEntity<?> findAllByUser(@PathVariable("idUser") Long idUser) {
-        List<Category> categoryEntities = listAllCategoriesByUserUsecase.execute(idUser);
+    @GetMapping("/findAllByUser")
+    public ResponseEntity<?> findAllByUser() {
+        // TODO by implementing Spring Security it will be possible to get user from context
+        List<Category> categoryEntities = listAllCategoriesByUserUsecase.execute(new User(1L));
         if (categoryEntities.isEmpty())
             return ResponseEntity.noContent().build();
 

@@ -1,6 +1,6 @@
 package com.cfinance.CFinance.presentation;
 
-import com.cfinance.CFinance.application.usecases.ListAllPaymentMethodsUseCase;
+import com.cfinance.CFinance.application.usecases.paymentmethod.ListAllPaymentMethodsUseCase;
 import com.cfinance.CFinance.presentation.dtos.response.PaymentMethodResponseDto;
 import com.cfinance.CFinance.presentation.mappers.PaymentMethodPresentationMapper;
 import org.springframework.beans.factory.annotation.Autowired;

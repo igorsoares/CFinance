@@ -5,6 +5,7 @@ import com.cfinance.CFinance.application.usecases.transaction.CurrentMonthTransa
 import com.cfinance.CFinance.application.usecases.transaction.GetCurrentMonthTransactionsUseCase;
 import com.cfinance.CFinance.application.usecases.transaction.NetBalanceByMonthAndYearUseCase;
 import com.cfinance.CFinance.core.domain.Transaction;
+import com.cfinance.CFinance.core.domain.User;
 import com.cfinance.CFinance.core.views.NetMonthBalance;
 import com.cfinance.CFinance.presentation.dtos.request.TransactionInsertRequestDTO;
 import com.cfinance.CFinance.presentation.dtos.response.CurrentMonthNetBalanceResponseDTO;
@@ -44,7 +45,11 @@ public class TransactionPresentation {
             @RequestBody @Valid TransactionInsertRequestDTO transactionInsertRequestDTO
     ) {
         Transaction transactionDomain = transactionPresentationMapper.transactionInsertRequestDTOToTransactionEntity(transactionInsertRequestDTO);
-        createTransactionUseCase.execute(1L, transactionDomain);
+
+        // TODO to REMOVE when implement Spring Security
+        transactionDomain.setUser(new User(1L));
+
+        createTransactionUseCase.execute(transactionDomain);
 
         return ResponseEntity.ok().build();
     }
@@ -60,8 +65,9 @@ public class TransactionPresentation {
 
     @GetMapping("/current-month-net-balance")
     public ResponseEntity<CurrentMonthNetBalanceResponseDTO> getCurrentMonthNetBalance() {
+        // TODO by implementing Spring Security it will be possible to get user from context
         CurrentMonthNetBalanceResponseDTO responseDTO = null;
-        Optional<NetMonthBalance> currentMonthNetBalance = Optional.ofNullable(currentMonthTransactionSummaryUseCase.execute(1L));
+        Optional<NetMonthBalance> currentMonthNetBalance = Optional.ofNullable(currentMonthTransactionSummaryUseCase.execute(new User(1L)));
         if (currentMonthNetBalance.isPresent()) {
             responseDTO = transactionPresentationMapper.currentMonthNetBalanceToResponse(currentMonthNetBalance.get());
         }
@@ -71,7 +77,8 @@ public class TransactionPresentation {
     @GetMapping("/net-balance/{month}/{year}")
     public ResponseEntity<CurrentMonthNetBalanceResponseDTO> getMonthBalanceByParameters(@PathVariable("month") @Min(value = 1, message = "Month value must be at least 1") @Max(value = 12, message = "Month value bust be at maximum 12") Long month,
                                                                                          @PathVariable("year") Long year) {
-        NetMonthBalance netBalanceResponse = netBalanceByMonthAndYearUseCase.execute(1L, month, year);
+        // TODO by implementing Spring Security it will be possible to get user from context
+        NetMonthBalance netBalanceResponse = netBalanceByMonthAndYearUseCase.execute(new User(1L), month, year);
         if (netBalanceResponse != null) {
             return ResponseEntity.ok().body(transactionPresentationMapper.currentMonthNetBalanceToResponse(netBalanceResponse));
         }
