@@ -1,12 +1,22 @@
 package com.cfinance.CFinance.core.domain;
 
+import com.cfinance.CFinance.core.domain.enums.UserRole;
+
+import java.time.LocalDateTime;
+
 public class User {
     private Long id;
     private String username;
     private String password;
-    private String role;
+    private UserRole role;
+    private LocalDateTime createdAt;
 
     public User() {
+    }
+
+    public User(String username, String password) {
+        this.username = username;
+        this.password = password;
     }
 
     public User(Long id) {
@@ -37,11 +47,19 @@ public class User {
         this.password = password;
     }
 
-    public String getRole() {
+    public UserRole getRole() {
         return role;
     }
 
-    public void setRole(String role) {
+    public void setRole(UserRole role) {
         this.role = role;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 }
