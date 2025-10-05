@@ -14,6 +14,8 @@ import java.time.LocalDateTime;
 /**
  * A use case for user creation.
  * <p>This use case is for <strong>USER ROLE</strong> only.
+ *
+ * @author Igor
  */
 public class CreateCommonUserAccountUseCase implements ICreateUser {
     private final UserGateway userGateway;

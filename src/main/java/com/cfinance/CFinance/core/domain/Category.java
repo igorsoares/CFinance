@@ -4,11 +4,19 @@ import java.time.LocalDateTime;
 
 public class Category {
     private Long id;
-    private Long idUser;
+    private Long userId; // TODO arrumar idUser (ou userId , definir qual o correto)
     private String name;
     private String description;
     private Boolean active;
     private LocalDateTime createdAt;
+
+    public Category(Long id, Long userId, String name, String description, Boolean active) {
+        this.id = id;
+        this.userId = userId;
+        this.name = name;
+        this.description = description;
+        this.active = active;
+    }
 
     public Category(Long id) {
         this.id = id;
@@ -25,12 +33,12 @@ public class Category {
         this.id = id;
     }
 
-    public Long getIdUser() {
-        return idUser;
+    public Long getUserId() {
+        return userId;
     }
 
-    public void setIdUser(Long idUser) {
-        this.idUser = idUser;
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
 
     public String getName() {

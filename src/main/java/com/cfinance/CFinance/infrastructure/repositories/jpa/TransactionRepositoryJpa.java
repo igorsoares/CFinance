@@ -12,7 +12,6 @@ import java.util.Optional;
 @Repository
 public interface TransactionRepositoryJpa extends JpaRepository<TransactionEntity, Long> {
 
-    //TODO adicionar idUser
     @Query("""
             SELECT new com.cfinance.CFinance.core.views.NetMonthBalance(
               SUM(tr.valueTransaction) filter ( where tr.type='INCOME' ),
@@ -23,8 +22,9 @@ public interface TransactionRepositoryJpa extends JpaRepository<TransactionEntit
             WHERE
               EXTRACT(MONTH FROM tr.transactionDate) = EXTRACT(MONTH FROM CURRENT_TIMESTAMP)
               AND EXTRACT(YEAR FROM tr.transactionDate) = EXTRACT(YEAR FROM CURRENT_TIMESTAMP)
+              AND tr.user.id = :idUser
     """)
-    Optional<NetMonthBalance> getCurrentMonthNetBalance();
+    Optional<NetMonthBalance> getCurrentMonthNetBalance(Long idUser);
 
     @Query("""
             SELECT new com.cfinance.CFinance.core.views.NetMonthBalance(
@@ -36,15 +36,17 @@ public interface TransactionRepositoryJpa extends JpaRepository<TransactionEntit
             WHERE
               EXTRACT(MONTH FROM tr.transactionDate) = :month
               AND EXTRACT(YEAR FROM tr.transactionDate) = :year
+              AND tr.user.id = :idUser
     """)
-    NetMonthBalance getCustomMonthNetBalance(Long month, Long year);
+    NetMonthBalance getCustomMonthNetBalance(Long month, Long year, Long idUser);
 
     @Query("""
     SELECT tr FROM TransactionEntity tr
     WHERE
         EXTRACT(MONTH FROM tr.transactionDate) = EXTRACT(MONTH FROM CURRENT_TIMESTAMP)
         AND EXTRACT(YEAR FROM tr.transactionDate) = EXTRACT(YEAR FROM CURRENT_TIMESTAMP)
+        AND tr.user.id = :idUser
     """)
-    List<TransactionEntity> findCurrentMonthTransactionsByUser();
+    List<TransactionEntity> findCurrentMonthTransactionsByUser(Long idUser);
 
 }

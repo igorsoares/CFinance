@@ -9,6 +9,8 @@ import java.util.Optional;
 public interface TransactionGateway {
     void save(Transaction transaction);
 
+    void saveAll(List<Transaction> transactions);
+
     List<Transaction> findAllTransactionsCurrentMonth(Long idUser);
 
     Optional<NetMonthBalance> currentMonthNetBalance(Long idUser);

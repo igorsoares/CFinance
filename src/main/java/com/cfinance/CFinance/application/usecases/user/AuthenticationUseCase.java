@@ -5,7 +5,7 @@ import com.cfinance.CFinance.application.usecases.interfaces.IAuthentication;
 import com.cfinance.CFinance.core.views.UserAuthenticated;
 
 public class AuthenticationUseCase implements IAuthentication {
-    private final IAuthService authenticate; // Spring inject
+    private final IAuthService authenticate;
 
     public AuthenticationUseCase(IAuthService authenticate) {
         this.authenticate = authenticate;

@@ -1,7 +1,7 @@
 package com.cfinance.CFinance.presentation;
 
 import com.cfinance.CFinance.application.usecases.creditcards.AddNewCreditCardUseCase;
-import com.cfinance.CFinance.core.domain.User;
+import com.cfinance.CFinance.infrastructure.utils.GetUserFromSecurityContextHolder;
 import com.cfinance.CFinance.presentation.dtos.request.NewCreditCardRequestDTO;
 import com.cfinance.CFinance.presentation.mappers.CreditCardPresentationMapper;
 import org.springframework.http.ResponseEntity;
@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/credit-card")
+@RequestMapping("/api/credit-card")
 public class CreditCardPresentation {
 
     private final AddNewCreditCardUseCase addNewCreditCardUseCase;
@@ -24,9 +24,8 @@ public class CreditCardPresentation {
 
     @PostMapping("/save")
     public ResponseEntity<?> saveNewCreditCard(@RequestBody NewCreditCardRequestDTO newCreditCardRequestDTO) {
-        // TODO add UserEntity (ThreadLocalStorage - after login)
         var creditDomain = creditCardPresentationMapper.requestDtoToDomain(newCreditCardRequestDTO);
-        creditDomain.setUser(new User(1L));
+        creditDomain.setUser(GetUserFromSecurityContextHolder.toUserDomain());
         addNewCreditCardUseCase.execute(creditDomain);
         return ResponseEntity.ok().build();
     }

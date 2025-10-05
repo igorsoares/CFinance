@@ -5,7 +5,6 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -22,21 +21,29 @@ public class CreditCardEntity {
 
     @Column(name = "name")
     private String name;
+
     @Column(name = "description")
     private String description;
+
     @Column(name = "total_limit")
     private BigDecimal totalLimit;
+
     @Column(name = "available_limit")
     private BigDecimal availableLimit;
+
     @Column(name = "used_limit")
     private BigDecimal usedLimit;
+
     @Column(name = "due_day")
-    private LocalDate dueDay;
+    private LocalDateTime dueDay;
+
     @Column(name = "closing_day")
-    private LocalDate closingDay;
+    private LocalDateTime closingDay;
+
     @Column(name = "dt_created")
     @CreationTimestamp
     private LocalDateTime dtCreated;
+
     @Column(name = "dt_updated")
     @UpdateTimestamp
     private LocalDateTime dtUpdated;
@@ -97,19 +104,19 @@ public class CreditCardEntity {
         this.usedLimit = usedLimit;
     }
 
-    public LocalDate getDueDay() {
+    public LocalDateTime getDueDay() {
         return dueDay;
     }
 
-    public void setDueDay(LocalDate dueDay) {
+    public void setDueDay(LocalDateTime dueDay) {
         this.dueDay = dueDay;
     }
 
-    public LocalDate getClosingDay() {
+    public LocalDateTime getClosingDay() {
         return closingDay;
     }
 
-    public void setClosingDay(LocalDate closingDay) {
+    public void setClosingDay(LocalDateTime closingDay) {
         this.closingDay = closingDay;
     }
 

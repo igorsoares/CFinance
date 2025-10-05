@@ -12,8 +12,8 @@ public class CreditCard {
     private BigDecimal totalLimit;
     private BigDecimal availableLimit;
     private BigDecimal usedLimit;
-    private LocalDate dueDay;
-    private LocalDate closingDay;
+    private LocalDateTime dueDay;
+    private LocalDateTime closingDay;
     private LocalDateTime dtCreated;
     private LocalDateTime dtUpdate;
 
@@ -24,7 +24,7 @@ public class CreditCard {
         this.id = id;
     }
 
-    public CreditCard(Long id, User user, String name, String description, BigDecimal totalLimit, BigDecimal availableLimit, BigDecimal usedLimit, LocalDate dueDay, LocalDate closingDay, LocalDateTime dtCreated, LocalDateTime dtUpdate) {
+    public CreditCard(Long id, User user, String name, String description, BigDecimal totalLimit, BigDecimal availableLimit, BigDecimal usedLimit, LocalDateTime dueDay, LocalDateTime closingDay, LocalDateTime dtCreated, LocalDateTime dtUpdate) {
         this.id = id;
         this.user = user;
         this.name = name;
@@ -94,19 +94,19 @@ public class CreditCard {
         this.usedLimit = usedLimit;
     }
 
-    public LocalDate getDueDay() {
+    public LocalDateTime getDueDay() {
         return dueDay;
     }
 
-    public void setDueDay(LocalDate dueDay) {
+    public void setDueDay(LocalDateTime dueDay) {
         this.dueDay = dueDay;
     }
 
-    public LocalDate getClosingDay() {
+    public LocalDateTime getClosingDay() {
         return closingDay;
     }
 
-    public void setClosingDay(LocalDate closingDay) {
+    public void setClosingDay(LocalDateTime closingDay) {
         this.closingDay = closingDay;
     }
 

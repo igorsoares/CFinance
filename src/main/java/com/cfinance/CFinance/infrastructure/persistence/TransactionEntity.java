@@ -24,6 +24,10 @@ public class TransactionEntity {
     @Column(name = "value_transaction", nullable = false, precision = 10, scale = 2)
     private BigDecimal valueTransaction;
 
+    @JoinColumn(name = "user_id")
+    @ManyToOne
+    private UserEntity user;
+
     @Column(name = "type", nullable = false)
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
@@ -177,5 +181,13 @@ public class TransactionEntity {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public UserEntity getUser() {
+        return user;
+    }
+
+    public void setUser(UserEntity user) {
+        this.user = user;
     }
 }

@@ -1,6 +1,7 @@
 package com.cfinance.CFinance.infrastructure.configuration;
 
-import com.cfinance.CFinance.application.usecases.category.ListAllCategoriesByUserUsecase;
+import com.cfinance.CFinance.application.usecases.category.CreateCategoryUseCase;
+import com.cfinance.CFinance.application.usecases.category.ListAllCategoriesByUserUseCase;
 import com.cfinance.CFinance.application.usecases.creditcards.AddNewCreditCardUseCase;
 import com.cfinance.CFinance.application.usecases.interfaces.IAuthService;
 import com.cfinance.CFinance.application.usecases.interfaces.IPasswordEncrypter;
@@ -12,6 +13,7 @@ import com.cfinance.CFinance.application.usecases.transaction.NetBalanceByMonthA
 import com.cfinance.CFinance.application.usecases.user.AuthenticationUseCase;
 import com.cfinance.CFinance.application.usecases.user.CreateCommonUserAccountUseCase;
 import com.cfinance.CFinance.core.domain.interfaces.IPasswordValidation;
+import com.cfinance.CFinance.core.domain.interfaces.TransactionUniqueIdentifier;
 import com.cfinance.CFinance.core.domain.services.PasswordValidator;
 import com.cfinance.CFinance.core.gateway.*;
 import org.springframework.context.annotation.Bean;
@@ -22,13 +24,18 @@ public class BeansConfiguration {
 
     @Bean
     public CreateTransactionUseCase createTransactionUseCase(TransactionGateway transactionGateway, CategoryGateway categoryGateway
-            , PaymentMethodGateway paymentMethodGateway) {
-        return new CreateTransactionUseCase(transactionGateway, categoryGateway, paymentMethodGateway);
+            , PaymentMethodGateway paymentMethodGateway, CreditCardGateway creditCardGateway, TransactionUniqueIdentifier transactionUniqueIdentifier) {
+        return new CreateTransactionUseCase(transactionGateway, categoryGateway, paymentMethodGateway, creditCardGateway, transactionUniqueIdentifier);
     }
 
     @Bean
-    public ListAllCategoriesByUserUsecase listAllCategoriesByUserUsecase(CategoryGateway categoryGateway) {
-        return new ListAllCategoriesByUserUsecase(categoryGateway);
+    public CreateCategoryUseCase createCategoryUseCase(CategoryGateway categoryGateway, UserGateway userGateway) {
+        return new CreateCategoryUseCase(categoryGateway, userGateway);
+    }
+
+    @Bean
+    public ListAllCategoriesByUserUseCase listAllCategoriesByUserUsecase(CategoryGateway categoryGateway) {
+        return new ListAllCategoriesByUserUseCase(categoryGateway);
     }
 
     @Bean

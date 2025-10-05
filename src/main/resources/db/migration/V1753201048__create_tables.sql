@@ -3,15 +3,18 @@ DROP TYPE IF EXISTS transactions_type;
 create type transactions_type as enum('EXPENSE','INCOME');
 
 create table if not exists users(
-	id bigint primary key not null,
+	id BIGSERIAL primary key,
 	username text not null unique,
 	password text not null,
-	role text not null
+	role text not null,
+	created_at timestamp default current_timestamp
 );
 
+CREATE SEQUENCE category_seq START WITH 17 INCREMENT BY 1;
+
 CREATE TABLE if not exists category (
-    id BIGSERIAL PRIMARY KEY,
-    id_user int not null references users(id),
+    id INT PRIMARY KEY DEFAULT nextval('category_seq'),
+    id_user int references users(id),
     name VARCHAR(100) NOT NULL UNIQUE,
     description TEXT,
     active BOOLEAN DEFAULT TRUE,
@@ -21,7 +24,7 @@ CREATE TABLE if not exists category (
 CREATE TABLE if not exists payment_method (
     id BIGSERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE,
-    description VARCHAR(100) NOT NULL,
+    description TEXT NOT NULL,
     active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -40,13 +43,24 @@ CREATE TABLE if not exists credit_card(
     dt_updated timestamp default current_timestamp
 );
 
+CREATE TABLE IF NOT EXISTS invoice(
+    id BIGSERIAL primary key,
+    id_user int not null references users(id),
+    credit_card_id int not null references credit_card(id),
+    closing_day timestamp not null,
+    due_day timestamp not null,
+    dt_created timestamp not null default current_timestamp,
+    dt_updated timestamp not null default current_timestamp
+);
+
 CREATE TABLE if not exists transactions (
     id BIGSERIAL PRIMARY KEY,
     description VARCHAR(255) NOT NULL,
     value_transaction DECIMAL(10,2) NOT NULL,
     type transactions_type,
+    user_id INTEGER NOT NULL REFERENCES users(id),
     category_id INTEGER REFERENCES category(id),
-    transaction_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    transaction_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     payment_method int not null references payment_method(id),
     is_installment boolean default false,
     installment_uuid TEXT,
@@ -56,3 +70,33 @@ CREATE TABLE if not exists transactions (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+
+-- INSERTIONS
+
+insert into payment_method(id, name, description) values
+(1,'Debit card', 'Debit card'),
+(2,'Pix', 'Pix is an instant payment method launched by the Brazilian Central Bank to facilitate the transfer of funds between individuals and legal entities.'),
+(3,'Cash', 'Cash');
+
+-- Inserting default categories for expenses
+INSERT INTO category (id, name, description) VALUES
+(1,'Electronics', 'Computers, cell phones, tablets, etc.'),
+(2,'Health', 'Medication, medical appointments, exams'),
+(3,'Leisure', 'Cinema, restaurants, travel, entertainment'),
+(4,'Food', 'Supermarket, farmers market, delivery'),
+(5,'Transport', 'Fuel, public transportation, ride-hailing apps'),
+(6,'Housing', 'Rent, condominium fees, household bills'),
+(7,'Education', 'Courses, books, school supplies'),
+(8,'Clothing', 'Clothes, shoes, accessories'),
+(9,'Services', 'Internet, phone, streaming, etc.'),
+(10,'Other Expenses', 'Miscellaneous uncategorized expenses');
+
+-- Inserting default categories for income
+INSERT INTO category (id, name, description) VALUES
+(11,'Salary', 'Monthly salary'),
+(12,'Freelance', 'Side jobs and freelance work'),
+(13,'Investments', 'Investment income'),
+(14,'Sales', 'Sale of products or services'),
+(15,'Gifts', 'Money received as a gift'),
+(16,'Other Income', 'Miscellaneous uncategorized income');

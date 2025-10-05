@@ -1,7 +1,8 @@
-package com.cfinance.CFinance.infrastructure.configuration;
+package com.cfinance.CFinance.infrastructure.configuration.auth;
 
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.exceptions.JWTVerificationException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -19,24 +20,28 @@ public class JwtService {
 
     public String generateToken(String username) {
         Algorithm hmacAlgo = Algorithm.HMAC256(jwtSecret);
-        return JWT.create()
+        return JWT.create() // TODO recheck token expiration
                 .withIssuer(issuer)
                 .withSubject(username)
                 .withExpiresAt(
                         LocalDateTime.now()
                                 .plusHours(2L)
-                                .toInstant(ZoneOffset.UTC)
+                                .toInstant(ZoneOffset.of("-3"))
                 )
                 .sign(hmacAlgo);
     }
 
-    public void verifyJwtToken(String jwtToken) {
-        Algorithm hmacAlgo = Algorithm.HMAC256(jwtSecret);
-        JWT.require(hmacAlgo)
-                .withIssuer(issuer)
-                .build()
-                .verify(jwtToken)
-                .getSubject();
+    public String verifyJwtToken(String jwtToken) {
+        try {
+            Algorithm hmacAlgo = Algorithm.HMAC256(jwtSecret);
+            return JWT.require(hmacAlgo)
+                    .withIssuer(issuer)
+                    .build()
+                    .verify(jwtToken)
+                    .getSubject();
+        } catch (JWTVerificationException jwtVerificationException) {
+            return "";
+        }
     }
 
 }

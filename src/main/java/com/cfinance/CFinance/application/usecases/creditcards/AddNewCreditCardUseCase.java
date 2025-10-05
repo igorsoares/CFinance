@@ -3,10 +3,7 @@ package com.cfinance.CFinance.application.usecases.creditcards;
 import com.cfinance.CFinance.application.usecases.interfaces.IAddNewCreditCard;
 import com.cfinance.CFinance.core.domain.CreditCard;
 import com.cfinance.CFinance.core.exceptions.InvalidUserIdException;
-import com.cfinance.CFinance.core.exceptions.creditcard.CreditCardTotalLimitLessOrEqualZero;
-import com.cfinance.CFinance.core.exceptions.creditcard.InvalidCreditCardDescription;
-import com.cfinance.CFinance.core.exceptions.creditcard.InvalidCreditCardName;
-import com.cfinance.CFinance.core.exceptions.creditcard.InvalidUsedLimitCreditCard;
+import com.cfinance.CFinance.core.exceptions.creditcard.*;
 import com.cfinance.CFinance.core.gateway.CreditCardGateway;
 
 import java.math.BigDecimal;
@@ -20,6 +17,10 @@ public class AddNewCreditCardUseCase implements IAddNewCreditCard {
 
     @Override
     public void execute(CreditCard creditCard) {
+        if(creditCard == null){
+            throw new NullableCreditCard();
+        }
+
         if (creditCard.getUser() == null || creditCard.getUser().getId() == null) {
             throw new InvalidUserIdException("Invalid user id");
         }
@@ -39,8 +40,6 @@ public class AddNewCreditCardUseCase implements IAddNewCreditCard {
         if (creditCard.getUsedLimit().compareTo(BigDecimal.ZERO) == -1) {
             throw new InvalidUsedLimitCreditCard();
         }
-
-        // TODO add more validations (due and closing day)
 
         creditCardGateway.saveCreditCard(creditCard);
     }

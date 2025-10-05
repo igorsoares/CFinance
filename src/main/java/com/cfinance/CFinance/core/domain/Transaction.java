@@ -27,6 +27,25 @@ public class Transaction {
     public Transaction() {
     }
 
+    public Transaction(Transaction transaction) {
+        this.id = transaction.getId();
+        this.description = transaction.getDescription();
+        this.valueTransaction = transaction.getValueTransaction();
+        this.type = transaction.getType();
+        this.user = transaction.getUser();
+        this.category = transaction.getCategory();
+        this.transactionDate = transaction.getTransactionDate();
+        this.paymentMethod = transaction.getPaymentMethod();
+        this.isInstallment = transaction.isInstallment;
+        this.installmentUUID = transaction.getInstallmentUUID();
+        this.installmentNumber = transaction.getInstallmentNumber();
+        this.totalInstallment = transaction.getTotalInstallment();
+        this.creditCard = transaction.getCreditCard();
+        this.observations = transaction.getObservations();
+        this.createdAt = transaction.getCreatedAt();
+        this.updatedAt = transaction.getUpdatedAt();
+    }
+
     public Transaction(Long id, String description, BigDecimal valueTransaction, TransactionType type, User user, Category category, LocalDateTime transactionDate, PaymentMethod paymentMethod, Boolean isInstallment, String installmentUUID, Long installmentNumber, Long totalInstallment, CreditCard creditCard, String observations, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.description = description;

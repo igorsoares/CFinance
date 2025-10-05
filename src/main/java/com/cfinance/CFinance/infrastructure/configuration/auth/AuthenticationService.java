@@ -1,4 +1,4 @@
-package com.cfinance.CFinance.infrastructure.configuration;
+package com.cfinance.CFinance.infrastructure.configuration.auth;
 
 import com.cfinance.CFinance.application.usecases.interfaces.IAuthService;
 import com.cfinance.CFinance.core.views.UserAuthenticated;

@@ -1,0 +1,67 @@
+package com.cfinance.CFinance.application.usecases.creditcards;
+
+import com.cfinance.CFinance.core.domain.CreditCard;
+import com.cfinance.CFinance.core.exceptions.InvalidUserIdException;
+import com.cfinance.CFinance.core.exceptions.creditcard.InvalidCreditCardName;
+import com.cfinance.CFinance.core.exceptions.creditcard.NullableCreditCard;
+import com.cfinance.CFinance.core.gateway.CreditCardGateway;
+import org.assertj.core.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+@ExtendWith(MockitoExtension.class)
+class AddNewCreditCardUseCaseTest {
+
+    @InjectMocks
+    private AddNewCreditCardUseCase addNewCreditCardUseCase;
+
+    @Mock
+    private CreditCardGateway creditCardGateway;
+
+    @Test
+    @DisplayName("Execute new credit card. Should throw InvalidUserIdException because the user object is null")
+    void execute_userNull_shouldThrowException() {
+        CreditCard creditCard = new CreditCard();
+        creditCard.setUser(null);
+
+        Assertions.assertThatThrownBy(() -> addNewCreditCardUseCase.execute(creditCard))
+                .isInstanceOf(InvalidUserIdException.class)
+                        .hasMessage("Invalid user id");
+
+        Mockito.verify(creditCardGateway, Mockito.never())
+                .saveCreditCard(Mockito.any(CreditCard.class));
+    }
+
+    @Test
+    @DisplayName("Execute new credit card. Should throw Nullable")
+    void execute_creditCardNull_shouldThrowNullCC() {
+        CreditCard creditCard = null;
+
+        Assertions.assertThatThrownBy(() -> addNewCreditCardUseCase.execute(creditCard))
+                .isInstanceOf(NullableCreditCard.class);
+
+        Mockito.verify(creditCardGateway, Mockito.never())
+                .saveCreditCard(Mockito.any(CreditCard.class));
+    }
+
+    @Test
+    @DisplayName("Execute new credit card. Should throw InvalidCreditCardName")
+    void execute_creditCardNameIsNull_ShouldThrowInvalidCreditCardName(){
+        CreditCard creditCard = new CreditCard();
+        creditCard.setName(null);
+
+        Assertions.assertThatThrownBy(()-> addNewCreditCardUseCase.execute(creditCard))
+                .isInstanceOf(InvalidCreditCardName.class)
+                .hasMessage("Invalid credit card name");
+
+        Mockito.verify(creditCardGateway, Mockito.never())
+                .saveCreditCard(Mockito.any(CreditCard.class));
+
+    }
+
+}

@@ -1,4 +1,4 @@
-package com.cfinance.CFinance.infrastructure.configuration;
+package com.cfinance.CFinance.infrastructure.configuration.auth;
 
 import com.cfinance.CFinance.infrastructure.persistence.UserAuthenticated;
 import com.cfinance.CFinance.infrastructure.repositories.jpa.UserRepositoryJpa;

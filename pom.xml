@@ -69,6 +69,8 @@
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
+
+
         <dependency>
             <groupId>org.modelmapper</groupId>
             <artifactId>modelmapper</artifactId>
@@ -100,12 +102,15 @@
             <version>11.10.3</version>
         </dependency>
 
+        <!--        Databases -->
+
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-database-postgresql</artifactId>
             <version>11.10.3</version>
             <scope>runtime</scope>
         </dependency>
+
         <!--  Flyway      -->
 
         <dependency>

@@ -1,4 +1,4 @@
-package com.cfinance.CFinance.infrastructure.configuration;
+package com.cfinance.CFinance.infrastructure.configuration.security;
 
 import com.cfinance.CFinance.application.usecases.interfaces.IPasswordEncrypter;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
