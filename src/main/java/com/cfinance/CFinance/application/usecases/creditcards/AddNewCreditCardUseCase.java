@@ -2,7 +2,7 @@ package com.cfinance.CFinance.application.usecases.creditcards;
 
 import com.cfinance.CFinance.application.usecases.interfaces.IAddNewCreditCard;
 import com.cfinance.CFinance.core.domain.CreditCard;
-import com.cfinance.CFinance.core.exceptions.InvalidUserIdException;
+import com.cfinance.CFinance.core.exceptions.user.InvalidUserIdException;
 import com.cfinance.CFinance.core.exceptions.creditcard.*;
 import com.cfinance.CFinance.core.gateway.CreditCardGateway;
 

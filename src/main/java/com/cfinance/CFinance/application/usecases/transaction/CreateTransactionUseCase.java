@@ -119,6 +119,18 @@ public class CreateTransactionUseCase implements ICreateTransaction {
         return newInstallmentsTransactions;
     }
 
+    /**
+     * This method is separated from {@code createAllInstallments} because it has the business logic of last installment value
+     * (If the number of total installments is greater than one)
+     *
+     * @param transaction
+     * @param now
+     * @param nextClosingDay
+     * @param pricePerMonth
+     * @param totalInstallment
+     * @param newInstallmentsTransactions
+     * @param identifier
+     */
     private void createMoreThanOneInstallment(Transaction transaction, LocalDateTime now, LocalDateTime nextClosingDay, BigDecimal pricePerMonth
             , Long totalInstallment, List<Transaction> newInstallmentsTransactions, String identifier) {
         for (Long amountTransactions = 1L; amountTransactions < totalInstallment; amountTransactions++) {
@@ -131,17 +143,17 @@ public class CreateTransactionUseCase implements ICreateTransaction {
          * Calculate last installment value
          */
         if (totalInstallment > 1) {
-            Transaction lastMonthTransaction = new Transaction(transaction);
             BigDecimal lastInstallmentValue = transaction.getValueTransaction().subtract(BigDecimal.valueOf(totalInstallment - 1).multiply(pricePerMonth));
 
-            lastMonthTransaction.setInstallmentNumber(totalInstallment);
-            lastMonthTransaction.setTotalInstallment(totalInstallment);
-            lastMonthTransaction.setValueTransaction(lastInstallmentValue);
-            lastMonthTransaction.setTransactionDate(nextClosingDay.plusMonths(1L));
-            lastMonthTransaction.setInstallmentUUID(identifier);
+            Transaction lastMonthTransaction = generateUnitInstallment(transaction, now, nextClosingDay, lastInstallmentValue, totalInstallment, totalInstallment, identifier);
 
             newInstallmentsTransactions.add(lastMonthTransaction);
         }
+    }
+
+    // TODO implementar aqui
+    private void checkInvoiceExistanceAndAddTransaction(Long userId, Transaction transaction) {
+
     }
 
     private Transaction generateUnitInstallment(Transaction transaction, LocalDateTime now, LocalDateTime nextClosingDay

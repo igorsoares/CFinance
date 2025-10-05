@@ -7,6 +7,9 @@ import com.cfinance.CFinance.infrastructure.persistence.CreditCardEntity;
 import com.cfinance.CFinance.infrastructure.repositories.jpa.CreditCardRepositoryJpa;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Repository
 public class CreditCardGatewayImpl implements CreditCardGateway {
     private final CreditCardRepositoryJpa creditCardRepositoryJpa;
@@ -29,5 +32,13 @@ public class CreditCardGatewayImpl implements CreditCardGateway {
             return creditCardMapperInfra.entityToDomain(creditCard);
         }
         return null;
+    }
+
+    @Override
+    public List<CreditCard> findAllUserCreditCards(Long userId) {
+        List<CreditCardEntity> allCreditCards = this.creditCardRepositoryJpa.findAllByUserId(userId);
+        if (!allCreditCards.isEmpty())
+            return allCreditCards.stream().map(creditCardMapperInfra::entityToDomain).toList();
+        return new ArrayList<>();
     }
 }

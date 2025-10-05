@@ -3,6 +3,7 @@ package com.cfinance.CFinance.infrastructure.configuration;
 import com.cfinance.CFinance.application.usecases.category.CreateCategoryUseCase;
 import com.cfinance.CFinance.application.usecases.category.ListAllCategoriesByUserUseCase;
 import com.cfinance.CFinance.application.usecases.creditcards.AddNewCreditCardUseCase;
+import com.cfinance.CFinance.application.usecases.creditcards.AllUserCreditCardsUseCase;
 import com.cfinance.CFinance.application.usecases.interfaces.IAuthService;
 import com.cfinance.CFinance.application.usecases.interfaces.IPasswordEncrypter;
 import com.cfinance.CFinance.application.usecases.paymentmethod.ListAllPaymentMethodsUseCase;
@@ -31,6 +32,11 @@ public class BeansConfiguration {
     @Bean
     public CreateCategoryUseCase createCategoryUseCase(CategoryGateway categoryGateway, UserGateway userGateway) {
         return new CreateCategoryUseCase(categoryGateway, userGateway);
+    }
+
+    @Bean
+    public AllUserCreditCardsUseCase allUserCreditCardsUseCase(CreditCardGateway creditCardGateway) {
+        return new AllUserCreditCardsUseCase(creditCardGateway);
     }
 
     @Bean

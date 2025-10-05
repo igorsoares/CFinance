@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -13,4 +14,6 @@ public interface CreditCardRepositoryJpa extends JpaRepository<CreditCardEntity,
     @Query("select cc from CreditCardEntity cc where cc.id = :ccId and cc.user.id = :userId")
     Optional<CreditCardEntity> findByIdAndUser(Long ccId, Long userId);
 
+    @Query("select cc from CreditCardEntity cc where cc.user.id = :userId")
+    List<CreditCardEntity> findAllByUserId(Long userId);
 }

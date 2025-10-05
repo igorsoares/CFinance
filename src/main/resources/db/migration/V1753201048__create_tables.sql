@@ -77,7 +77,8 @@ CREATE TABLE if not exists transactions (
 insert into payment_method(id, name, description) values
 (1,'Debit card', 'Debit card'),
 (2,'Pix', 'Pix is an instant payment method launched by the Brazilian Central Bank to facilitate the transfer of funds between individuals and legal entities.'),
-(3,'Cash', 'Cash');
+(3,'Cash', 'Cash'),
+(4,'Credit card', 'Credit card');
 
 -- Inserting default categories for expenses
 INSERT INTO category (id, name, description) VALUES
