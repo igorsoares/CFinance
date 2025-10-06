@@ -11,7 +11,7 @@ public class CreditCardCommon {
 
 //        CreditCard cc = new CreditCard(1L, null, "Test", "Credit card test", BigDecimal.valueOf(1000L), BigDecimal.valueOf(1000L), BigDecimal.ZERO,  );
 
-        return cc;
+        return null;
     }
 
 }

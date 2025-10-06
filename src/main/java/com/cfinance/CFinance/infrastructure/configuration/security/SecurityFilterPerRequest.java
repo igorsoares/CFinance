@@ -36,7 +36,7 @@ public class SecurityFilterPerRequest extends OncePerRequestFilter {
             UserEntity userEntity = userRepositoryJpa.findByUsername(user)
                     .orElseThrow(() -> new RuntimeException("The user from token no longer exists on Database."));
             UsernamePasswordAuthenticationToken userAndPassContainer = new UsernamePasswordAuthenticationToken(
-                    userEntity, userEntity.getPassword(), List.of(new SimpleGrantedAuthority("ROLE_"+userEntity.getRole().name())));
+                    userEntity, userEntity.getPassword(), List.of(new SimpleGrantedAuthority("ROLE_" + userEntity.getRole().name())));
 
             SecurityContextHolder.getContext().setAuthentication(userAndPassContainer);
         }
