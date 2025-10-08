@@ -27,8 +27,7 @@ public class ExceptionHandler {
     @org.springframework.web.bind.annotation.ExceptionHandler(RuntimeException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public RestException runtimeException(RuntimeException runtimeException, HttpServletRequest httpServletRequest) {
-        RestException restException = new RestException("Internal Error", httpServletRequest.getRequestURI(), runtimeException);
-        return restException;
+        return new RestException("Internal Error", httpServletRequest.getRequestURI(), runtimeException);
     }
 
 

@@ -23,6 +23,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 public class CreateTransactionUseCase implements ICreateTransaction {
@@ -91,88 +92,63 @@ public class CreateTransactionUseCase implements ICreateTransaction {
         // TODO every time that a invoice is paid, it should sum at the available limit.
         creditCard.setAvailableLimit(newCreditCardAvailableLimit);
 
-        BigDecimal pricePerMonth = transaction.getValueTransaction().divide(BigDecimal.valueOf(transaction.getTotalInstallment()), scale, RoundingMode.HALF_UP);
-
-
-        List<Transaction> newInstallmentsTransactions = createAllInstallments(transaction, now, nextClosingDay, pricePerMonth);
+        List<Transaction> newInstallmentsTransactions = createAllInstallments(transaction, now, nextClosingDay, pricePerMonth(transaction));
 
         transactionGateway.saveAll(newInstallmentsTransactions);
         creditCardGateway.saveCreditCard(creditCard);
     }
 
-    private List<Transaction> createAllInstallments(Transaction transaction, LocalDateTime now, LocalDateTime nextClosingDay, BigDecimal pricePerMonth) {
-        List<Transaction> newInstallmentsTransactions = new ArrayList<>();
-        Long totalInstallment = transaction.getTotalInstallment();
-        String uniqueIdentifier = transactionUniqueIdentifier.generate();
-        /*
-         * Installment of one month only
-         */
-        if (transaction.getInstallmentNumber().equals(totalInstallment)) {
-            newInstallmentsTransactions.add(
-                    generateUnitInstallment(transaction, now, nextClosingDay, pricePerMonth, transaction.getInstallmentNumber(), totalInstallment, uniqueIdentifier)
-            );
+    private HashMap<Long, BigDecimal> pricePerMonth(Transaction transaction) {
+        HashMap<Long, BigDecimal> pricePerMonthToReturn = new HashMap<>();
+        BigDecimal transactionFullPrice = transaction.getValueTransaction();
+        if (transaction.getTotalInstallment().equals(1L)) {
+            pricePerMonthToReturn.put(1L, BigDecimal.valueOf(transaction.getValueTransaction().longValue()));
         } else {
-            createMoreThanOneInstallment(transaction, now, nextClosingDay, pricePerMonth, totalInstallment, newInstallmentsTransactions, uniqueIdentifier);
+            BigDecimal priceEveryMonth = transactionFullPrice.divide(BigDecimal.valueOf(transaction.getTotalInstallment()), 2, RoundingMode.HALF_UP);
+
+            for (Long month = 1L; month <= transaction.getTotalInstallment() - 1; month++) {
+                pricePerMonthToReturn.put(month, priceEveryMonth);
+            }
+
+            BigDecimal priceLastMonth = transactionFullPrice.subtract(
+                    priceEveryMonth.multiply(BigDecimal.valueOf(transaction.getTotalInstallment() - 1)) // This will guarantee that infinite decimal is going to work
+            );
+
+            pricePerMonthToReturn.put(transaction.getTotalInstallment(), priceLastMonth);
         }
 
-
-        return newInstallmentsTransactions;
+        return pricePerMonthToReturn;
     }
 
-    /**
-     * This method is separated from {@code createAllInstallments} because it has the business logic of last installment value
-     * (If the number of total installments is greater than one)
-     *
-     * @param transaction
-     * @param now
-     * @param nextClosingDay
-     * @param pricePerMonth
-     * @param totalInstallment
-     * @param newInstallmentsTransactions
-     * @param identifier
-     */
-    private void createMoreThanOneInstallment(Transaction transaction, LocalDateTime now, LocalDateTime nextClosingDay, BigDecimal pricePerMonth
-            , Long totalInstallment, List<Transaction> newInstallmentsTransactions, String identifier) {
-        for (Long amountTransactions = 1L; amountTransactions < totalInstallment; amountTransactions++) {
-            Transaction transactionPerMonth = generateUnitInstallment(transaction, now, nextClosingDay, pricePerMonth, amountTransactions, totalInstallment, identifier);
-            nextClosingDay = transactionPerMonth.getTransactionDate();
-            newInstallmentsTransactions.add(transactionPerMonth);
+
+    private List<Transaction> createAllInstallments(Transaction transaction, LocalDateTime now, LocalDateTime nextClosingDay, HashMap<Long, BigDecimal> pricePerMonth) {
+        String uniqueIdentifier = transactionUniqueIdentifier.generate();
+        List<Transaction> allInstallments = new ArrayList<>();
+
+        for (var byMonth : pricePerMonth.entrySet()) {
+            nextClosingDay = now.isBefore(nextClosingDay) ? nextClosingDay : nextClosingDay.plusMonths(1L);
+
+
+            Transaction transactionByMonth = new Transaction(transaction);
+            transactionByMonth.setValueTransaction(byMonth.getValue());
+            transactionByMonth.setInstallmentNumber(byMonth.getKey());
+            transactionByMonth.setInstallmentUUID(uniqueIdentifier);
+            transactionByMonth.setTransactionDate(nextClosingDay);
+
+            checkInvoiceExistanceAndAddTransaction(transaction);
+
+            allInstallments.add(transactionByMonth);
         }
 
-        /*
-         * Calculate last installment value
-         */
-        if (totalInstallment > 1) {
-            BigDecimal lastInstallmentValue = transaction.getValueTransaction().subtract(BigDecimal.valueOf(totalInstallment - 1).multiply(pricePerMonth));
-
-            Transaction lastMonthTransaction = generateUnitInstallment(transaction, now, nextClosingDay, lastInstallmentValue, totalInstallment, totalInstallment, identifier);
-
-            newInstallmentsTransactions.add(lastMonthTransaction);
-        }
+        return allInstallments;
     }
+
 
     // TODO implementar aqui
-    private void checkInvoiceExistanceAndAddTransaction(Long userId, Transaction transaction) {
+    private void checkInvoiceExistanceAndAddTransaction(Transaction transaction) {
 
     }
 
-    private Transaction generateUnitInstallment(Transaction transaction, LocalDateTime now, LocalDateTime nextClosingDay
-            , BigDecimal pricePerMonth, Long amountTransactions, Long totalInstallment, String uniqueIdentifier) {
-        Transaction transactionPerMonth = new Transaction(transaction);
-
-        if (now.isBefore(nextClosingDay) && amountTransactions.equals(1L)) {
-            transactionPerMonth.setTransactionDate(nextClosingDay);
-        } else {
-            nextClosingDay = nextClosingDay.plusMonths(1L);
-            transactionPerMonth.setTransactionDate(nextClosingDay);
-        }
-        transactionPerMonth.setInstallmentNumber(amountTransactions);
-        transactionPerMonth.setTotalInstallment(totalInstallment);
-        transactionPerMonth.setValueTransaction(pricePerMonth);
-        transactionPerMonth.setInstallmentUUID(uniqueIdentifier);
-
-        return transactionPerMonth;
-    }
 
     private PaymentMethod checkPaymentMethod(Long paymentId) {
         if (paymentId == null) {
