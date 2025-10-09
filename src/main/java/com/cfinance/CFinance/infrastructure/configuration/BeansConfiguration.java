@@ -24,9 +24,9 @@ import org.springframework.context.annotation.Configuration;
 public class BeansConfiguration {
 
     @Bean
-    public CreateTransactionUseCase createTransactionUseCase(TransactionGateway transactionGateway, CategoryGateway categoryGateway
+    public CreateTransactionUseCase createTransactionUseCase(TransactionGateway transactionGateway, InvoiceGateway invoiceGateway, CategoryGateway categoryGateway
             , PaymentMethodGateway paymentMethodGateway, CreditCardGateway creditCardGateway, TransactionUniqueIdentifier transactionUniqueIdentifier) {
-        return new CreateTransactionUseCase(transactionGateway, categoryGateway, paymentMethodGateway, creditCardGateway, transactionUniqueIdentifier);
+        return new CreateTransactionUseCase(transactionGateway, invoiceGateway, categoryGateway, paymentMethodGateway, creditCardGateway, transactionUniqueIdentifier);
     }
 
     @Bean

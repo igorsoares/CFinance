@@ -1,10 +1,7 @@
 package com.cfinance.CFinance.application.usecases.transaction;
 
 import com.cfinance.CFinance.application.usecases.interfaces.ICreateTransaction;
-import com.cfinance.CFinance.core.domain.Category;
-import com.cfinance.CFinance.core.domain.CreditCard;
-import com.cfinance.CFinance.core.domain.PaymentMethod;
-import com.cfinance.CFinance.core.domain.Transaction;
+import com.cfinance.CFinance.core.domain.*;
 import com.cfinance.CFinance.core.domain.enums.Categories;
 import com.cfinance.CFinance.core.domain.interfaces.TransactionUniqueIdentifier;
 import com.cfinance.CFinance.core.exceptions.InvalidPaymentMethod;
@@ -12,10 +9,7 @@ import com.cfinance.CFinance.core.exceptions.category.CategoryDoesNotExists;
 import com.cfinance.CFinance.core.exceptions.category.DisabledCategoryException;
 import com.cfinance.CFinance.core.exceptions.creditcard.InvalidCreditCardOwner;
 import com.cfinance.CFinance.core.exceptions.creditcard.UnavailableLimit;
-import com.cfinance.CFinance.core.gateway.CategoryGateway;
-import com.cfinance.CFinance.core.gateway.CreditCardGateway;
-import com.cfinance.CFinance.core.gateway.PaymentMethodGateway;
-import com.cfinance.CFinance.core.gateway.TransactionGateway;
+import com.cfinance.CFinance.core.gateway.*;
 import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
 
@@ -25,18 +19,22 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 
 public class CreateTransactionUseCase implements ICreateTransaction {
     private final TransactionGateway transactionGateway;
+    private final InvoiceGateway invoiceGateway;
     private final CategoryGateway categoryGateway;
     private final PaymentMethodGateway paymentMethodGateway;
     private final CreditCardGateway creditCardGateway;
     private final TransactionUniqueIdentifier transactionUniqueIdentifier;
 
+    private static final int SCALE = 2;
 
-    public CreateTransactionUseCase(TransactionGateway transactionGateway, CategoryGateway categoryGateway
+    public CreateTransactionUseCase(TransactionGateway transactionGateway, InvoiceGateway invoiceGateway, CategoryGateway categoryGateway
             , PaymentMethodGateway paymentMethodGateway, CreditCardGateway creditCardGateway, TransactionUniqueIdentifier transactionUniqueIdentifier) {
         this.transactionGateway = transactionGateway;
+        this.invoiceGateway = invoiceGateway;
         this.categoryGateway = categoryGateway;
         this.paymentMethodGateway = paymentMethodGateway;
         this.creditCardGateway = creditCardGateway;
@@ -70,7 +68,6 @@ public class CreateTransactionUseCase implements ICreateTransaction {
      */
     private void checkIsInstallment(Transaction transaction) {
         LocalDateTime now = LocalDateTime.now();
-        int scale = 2;
         CreditCard creditCard = creditCardGateway.findByIdAndUser(transaction.getCreditCard().getId(), transaction.getUser().getId());
 
         if (creditCard == null) {
@@ -104,9 +101,9 @@ public class CreateTransactionUseCase implements ICreateTransaction {
         if (transaction.getTotalInstallment().equals(1L)) {
             pricePerMonthToReturn.put(1L, BigDecimal.valueOf(transaction.getValueTransaction().longValue()));
         } else {
-            BigDecimal priceEveryMonth = transactionFullPrice.divide(BigDecimal.valueOf(transaction.getTotalInstallment()), 2, RoundingMode.HALF_UP);
+            BigDecimal priceEveryMonth = transactionFullPrice.divide(BigDecimal.valueOf(transaction.getTotalInstallment()), SCALE, RoundingMode.HALF_UP);
 
-            for (Long month = 1L; month <= transaction.getTotalInstallment() - 1; month++) {
+            for (long month = 1L; month <= transaction.getTotalInstallment() - 1; month++) {
                 pricePerMonthToReturn.put(month, priceEveryMonth);
             }
 
@@ -128,14 +125,13 @@ public class CreateTransactionUseCase implements ICreateTransaction {
         for (var byMonth : pricePerMonth.entrySet()) {
             nextClosingDay = now.isBefore(nextClosingDay) ? nextClosingDay : nextClosingDay.plusMonths(1L);
 
-
             Transaction transactionByMonth = new Transaction(transaction);
             transactionByMonth.setValueTransaction(byMonth.getValue());
             transactionByMonth.setInstallmentNumber(byMonth.getKey());
             transactionByMonth.setInstallmentUUID(uniqueIdentifier);
             transactionByMonth.setTransactionDate(nextClosingDay);
 
-            checkInvoiceExistanceAndAddTransaction(transaction);
+            checkInvoiceExistanceAndAddTransaction(transactionByMonth);
 
             allInstallments.add(transactionByMonth);
         }
@@ -144,8 +140,22 @@ public class CreateTransactionUseCase implements ICreateTransaction {
     }
 
 
-    // TODO implementar aqui
     private void checkInvoiceExistanceAndAddTransaction(Transaction transaction) {
+        Optional<Invoice> invoiceOptional = this.invoiceGateway.findInvoiceByUserIdAndCreditCardAndClosingDate(transaction.getUser().getId(), transaction.getCreditCard().getId(), transaction.getTransactionDate());
+        // TODO fix - discover why fields aren't being mapped.
+        CreditCard creditCard = transaction.getCreditCard();
+
+        if(invoiceOptional.isPresent()){
+            transaction.setInvoice(invoiceOptional.get());
+        }else{
+            // Create an invoice
+            Invoice newInvoice = new Invoice();
+            newInvoice.setIdUser(transaction.getUser().getId());
+            newInvoice.setCreditCardId(creditCard.getId());
+            newInvoice.setClosingDay(creditCard.getClosingDay());
+            newInvoice.setDueDay(creditCard.getDueDay());
+            this.invoiceGateway.save(newInvoice);
+        }
 
     }
 

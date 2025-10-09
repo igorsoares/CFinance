@@ -48,6 +48,7 @@ CREATE TABLE IF NOT EXISTS invoice(
     id_user int not null references users(id),
     credit_card_id int not null references credit_card(id),
     closing_day timestamp not null,
+    paid boolean not null default false,
     due_day timestamp not null,
     dt_created timestamp not null default current_timestamp,
     dt_updated timestamp not null default current_timestamp

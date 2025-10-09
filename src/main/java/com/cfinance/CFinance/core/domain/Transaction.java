@@ -15,6 +15,7 @@ public class Transaction {
     private Category category;
     private LocalDateTime transactionDate;
     private PaymentMethod paymentMethod;
+    private Invoice invoice;
     private Boolean isInstallment;
     private String installmentUUID;
     private Long installmentNumber;
@@ -44,6 +45,7 @@ public class Transaction {
         this.observations = transaction.getObservations();
         this.createdAt = transaction.getCreatedAt();
         this.updatedAt = transaction.getUpdatedAt();
+        this.invoice = transaction.getInvoice();
     }
 
     public Transaction(Long id, String description, BigDecimal valueTransaction, TransactionType type, User user, Category category, LocalDateTime transactionDate, PaymentMethod paymentMethod, Boolean isInstallment, String installmentUUID, Long installmentNumber, Long totalInstallment, CreditCard creditCard, String observations, LocalDateTime createdAt, LocalDateTime updatedAt) {
@@ -63,6 +65,14 @@ public class Transaction {
         this.observations = observations;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+    }
+
+    public Invoice getInvoice() {
+        return invoice;
+    }
+
+    public void setInvoice(Invoice invoice) {
+        this.invoice = invoice;
     }
 
     public User getUser() {
