@@ -74,6 +74,8 @@ public class CreateTransactionUseCase implements ICreateTransaction {
             throw new InvalidCreditCardOwner();
         }
 
+        transaction.setCreditCard(creditCard);
+
         LocalDateTime nextClosingDay = creditCard.getClosingDay();
 
         BigDecimal newCreditCardAvailableLimit = creditCard.getAvailableLimit().subtract(transaction.getValueTransaction());
@@ -101,6 +103,7 @@ public class CreateTransactionUseCase implements ICreateTransaction {
         if (transaction.getTotalInstallment().equals(1L)) {
             pricePerMonthToReturn.put(1L, BigDecimal.valueOf(transaction.getValueTransaction().longValue()));
         } else {
+            // TODO study about rouding (HALF_UP or EVEN ?)
             BigDecimal priceEveryMonth = transactionFullPrice.divide(BigDecimal.valueOf(transaction.getTotalInstallment()), SCALE, RoundingMode.HALF_UP);
 
             for (long month = 1L; month <= transaction.getTotalInstallment() - 1; month++) {
