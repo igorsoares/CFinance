@@ -66,6 +66,7 @@ CREATE TABLE if not exists transactions (
     is_installment boolean default false,
     installment_uuid TEXT,
     installment_number int,
+    invoice_id INTEGER NULL REFERENCES invoice(id),
     total_installment int,
     observations TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

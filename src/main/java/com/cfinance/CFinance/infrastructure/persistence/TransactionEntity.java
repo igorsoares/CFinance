@@ -28,6 +28,10 @@ public class TransactionEntity {
     @ManyToOne
     private UserEntity user;
 
+    @JoinColumn(name = "invoice_id")
+    @ManyToOne
+    private InvoiceEntity invoice;
+
     @Column(name = "type", nullable = false)
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
@@ -59,10 +63,6 @@ public class TransactionEntity {
     @Column(name = "total_installment")
     private Long totalInstallment;
 
-//    @ManyToOne
-//    @JoinColumn(name = "credit_card")
-//    private CreditCardEntity creditCard;
-
     @Column(name = "created_at")
     @CreationTimestamp
     private LocalDateTime createdAt;
@@ -70,6 +70,14 @@ public class TransactionEntity {
     @Column(name = "updated_at")
     @UpdateTimestamp
     private LocalDateTime updatedAt;
+
+    public InvoiceEntity getInvoice() {
+        return invoice;
+    }
+
+    public void setInvoice(InvoiceEntity invoice) {
+        this.invoice = invoice;
+    }
 
     public Long getId() {
         return id;

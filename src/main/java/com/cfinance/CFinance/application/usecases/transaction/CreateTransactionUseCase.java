@@ -103,7 +103,6 @@ public class CreateTransactionUseCase implements ICreateTransaction {
         if (transaction.getTotalInstallment().equals(1L)) {
             pricePerMonthToReturn.put(1L, BigDecimal.valueOf(transaction.getValueTransaction().longValue()));
         } else {
-            // TODO study about rouding (HALF_UP or EVEN ?)
             BigDecimal priceEveryMonth = transactionFullPrice.divide(BigDecimal.valueOf(transaction.getTotalInstallment()), SCALE, RoundingMode.HALF_UP);
 
             for (long month = 1L; month <= transaction.getTotalInstallment() - 1; month++) {
@@ -125,9 +124,8 @@ public class CreateTransactionUseCase implements ICreateTransaction {
         String uniqueIdentifier = transactionUniqueIdentifier.generate();
         List<Transaction> allInstallments = new ArrayList<>();
 
+        nextClosingDay = now.isBefore(nextClosingDay) ? nextClosingDay : nextClosingDay.plusMonths(1L);
         for (var byMonth : pricePerMonth.entrySet()) {
-            nextClosingDay = now.isBefore(nextClosingDay) ? nextClosingDay : nextClosingDay.plusMonths(1L);
-
             Transaction transactionByMonth = new Transaction(transaction);
             transactionByMonth.setValueTransaction(byMonth.getValue());
             transactionByMonth.setInstallmentNumber(byMonth.getKey());
@@ -137,6 +135,7 @@ public class CreateTransactionUseCase implements ICreateTransaction {
             checkInvoiceExistanceAndAddTransaction(transactionByMonth);
 
             allInstallments.add(transactionByMonth);
+            nextClosingDay = nextClosingDay.plusMonths(1L);
         }
 
         return allInstallments;
@@ -145,19 +144,19 @@ public class CreateTransactionUseCase implements ICreateTransaction {
 
     private void checkInvoiceExistanceAndAddTransaction(Transaction transaction) {
         Optional<Invoice> invoiceOptional = this.invoiceGateway.findInvoiceByUserIdAndCreditCardAndClosingDate(transaction.getUser().getId(), transaction.getCreditCard().getId(), transaction.getTransactionDate());
-        // TODO fix - discover why fields aren't being mapped.
+
         CreditCard creditCard = transaction.getCreditCard();
 
-        if(invoiceOptional.isPresent()){
+        if (invoiceOptional.isPresent()) {
             transaction.setInvoice(invoiceOptional.get());
-        }else{
-            // Create an invoice
+        } else {
             Invoice newInvoice = new Invoice();
-            newInvoice.setIdUser(transaction.getUser().getId());
-            newInvoice.setCreditCardId(creditCard.getId());
-            newInvoice.setClosingDay(creditCard.getClosingDay());
-            newInvoice.setDueDay(creditCard.getDueDay());
-            this.invoiceGateway.save(newInvoice);
+            newInvoice.setUser(transaction.getUser());
+            newInvoice.setCreditCard(creditCard);
+            newInvoice.setClosingDay(transaction.getTransactionDate());
+            newInvoice.setDueDay(transaction.getTransactionDate().plusDays(10L)); // TODO decide what will be the logic behind due day
+            newInvoice.setPaid(Boolean.FALSE);
+            transaction.setInvoice(this.invoiceGateway.save(newInvoice));
         }
 
     }

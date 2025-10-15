@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class CreditCardGatewayImpl implements CreditCardGateway {
@@ -40,5 +41,10 @@ public class CreditCardGatewayImpl implements CreditCardGateway {
         if (!allCreditCards.isEmpty())
             return allCreditCards.stream().map(creditCardMapperInfra::entityToDomain).toList();
         return new ArrayList<>();
+    }
+
+    @Override
+    public Optional<CreditCard> findByUserAndName(Long id, String name) {
+        return creditCardRepositoryJpa.findByUserIdAndCreditCardName(id, name).map(creditCardMapperInfra::entityToDomain);
     }
 }

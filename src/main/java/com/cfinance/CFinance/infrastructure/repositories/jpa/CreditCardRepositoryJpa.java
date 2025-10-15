@@ -1,5 +1,6 @@
 package com.cfinance.CFinance.infrastructure.repositories.jpa;
 
+import com.cfinance.CFinance.core.domain.CreditCard;
 import com.cfinance.CFinance.infrastructure.persistence.CreditCardEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -16,4 +17,7 @@ public interface CreditCardRepositoryJpa extends JpaRepository<CreditCardEntity,
 
     @Query("select cc from CreditCardEntity cc where cc.user.id = :userId")
     List<CreditCardEntity> findAllByUserId(Long userId);
+
+    @Query("select cc from CreditCardEntity cc where cc.name = :name and cc.user.id = :id")
+    Optional<CreditCardEntity> findByUserIdAndCreditCardName(Long id, String name);
 }

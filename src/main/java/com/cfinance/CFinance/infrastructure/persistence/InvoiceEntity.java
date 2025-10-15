@@ -11,15 +11,15 @@ import java.time.LocalDateTime;
 public class InvoiceEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long cdId;
+    private Long id;
 
     @ManyToOne
     @JoinColumn(name = "id_user")
-    private UserEntity userEntity;
+    private UserEntity user;
 
     @ManyToOne
     @JoinColumn(name = "credit_card_id")
-    private CreditCardEntity creditCardEntity;
+    private CreditCardEntity creditCard;
 
     @Column(name = "closing_day")
     private LocalDateTime closingDay;
@@ -37,4 +37,68 @@ public class InvoiceEntity {
     @Column(name = "dt_updated")
     @UpdateTimestamp
     private LocalDateTime dtUpdated;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public UserEntity getUser() {
+        return user;
+    }
+
+    public void setUser(UserEntity user) {
+        this.user = user;
+    }
+
+    public CreditCardEntity getCreditCard() {
+        return creditCard;
+    }
+
+    public void setCreditCard(CreditCardEntity creditCard) {
+        this.creditCard = creditCard;
+    }
+
+    public LocalDateTime getClosingDay() {
+        return closingDay;
+    }
+
+    public void setClosingDay(LocalDateTime closingDay) {
+        this.closingDay = closingDay;
+    }
+
+    public Boolean getPaid() {
+        return paid;
+    }
+
+    public void setPaid(Boolean paid) {
+        this.paid = paid;
+    }
+
+    public LocalDateTime getDueDay() {
+        return dueDay;
+    }
+
+    public void setDueDay(LocalDateTime dueDay) {
+        this.dueDay = dueDay;
+    }
+
+    public LocalDateTime getDtCreated() {
+        return dtCreated;
+    }
+
+    public void setDtCreated(LocalDateTime dtCreated) {
+        this.dtCreated = dtCreated;
+    }
+
+    public LocalDateTime getDtUpdated() {
+        return dtUpdated;
+    }
+
+    public void setDtUpdated(LocalDateTime dtUpdated) {
+        this.dtUpdated = dtUpdated;
+    }
 }
