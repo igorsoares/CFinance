@@ -1,12 +1,11 @@
 package com.cfinance.CFinance.application.usecases.user;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-@SpringBootTest(classes = CreateCommonUserAccountUseCase.class)
+@ExtendWith(MockitoExtension.class)
 class CreateCommonUserAccountUseCaseTest {
-
-
 
     @Test
     void execute() {

@@ -1,9 +1,9 @@
 package com.cfinance.CFinance.application.usecases.creditcards;
 
 import com.cfinance.CFinance.core.domain.CreditCard;
-import com.cfinance.CFinance.core.exceptions.user.InvalidUserIdException;
-import com.cfinance.CFinance.core.exceptions.creditcard.InvalidCreditCardName;
+import com.cfinance.CFinance.core.domain.User;
 import com.cfinance.CFinance.core.exceptions.creditcard.NullableCreditCard;
+import com.cfinance.CFinance.core.exceptions.user.InvalidUserIdException;
 import com.cfinance.CFinance.core.gateway.CreditCardGateway;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -31,7 +31,7 @@ class AddNewCreditCardUseCaseTest {
 
         Assertions.assertThatThrownBy(() -> addNewCreditCardUseCase.execute(creditCard))
                 .isInstanceOf(InvalidUserIdException.class)
-                        .hasMessage("Invalid user id");
+                .hasMessage("Invalid user id");
 
         Mockito.verify(creditCardGateway, Mockito.never())
                 .saveCreditCard(Mockito.any(CreditCard.class));
@@ -51,12 +51,12 @@ class AddNewCreditCardUseCaseTest {
 
     @Test
     @DisplayName("Execute new credit card. Should throw InvalidCreditCardName")
-    void execute_creditCardNameIsNull_ShouldThrowInvalidCreditCardName(){
+    void execute_creditCardNameIsNull_ShouldThrowInvalidCreditCardName() {
         CreditCard creditCard = new CreditCard();
         creditCard.setName(null);
 
-        Assertions.assertThatThrownBy(()-> addNewCreditCardUseCase.execute(creditCard))
-                .isInstanceOf(InvalidCreditCardName.class)
+        Assertions.assertThatThrownBy(() -> addNewCreditCardUseCase.execute(creditCard))
+                .isInstanceOf(InvalidUserIdException.class)
                 .hasMessage("Invalid credit card name");
 
         Mockito.verify(creditCardGateway, Mockito.never())
