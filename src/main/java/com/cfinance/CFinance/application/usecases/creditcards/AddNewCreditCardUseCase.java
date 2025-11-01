@@ -26,11 +26,11 @@ public class AddNewCreditCardUseCase implements IAddNewCreditCard {
             throw new InvalidUserIdException("Invalid user id");
         }
 
-        if (creditCard.getName().isEmpty()) {
+        if (creditCard.getName() == null || creditCard.getName().isEmpty()) {
             throw new InvalidCreditCardName();
         }
 
-        if (creditCard.getDescription().isEmpty()) {
+        if (creditCard.getDescription() == null || creditCard.getDescription().isEmpty()) {
             throw new InvalidCreditCardDescription();
         }
 
