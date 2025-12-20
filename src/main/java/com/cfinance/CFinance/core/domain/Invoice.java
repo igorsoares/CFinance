@@ -4,12 +4,21 @@ import java.time.LocalDateTime;
 
 public class Invoice {
     private Long id;
-    private Long idUser;
-    private Long creditCardId;
+    private User user;
+    private CreditCard creditCard;
+    private Boolean paid;
     private LocalDateTime closingDay;
     private LocalDateTime dueDay;
     private LocalDateTime dtCreated;
     private LocalDateTime dtUpdated;
+
+    public Boolean getPaid() {
+        return paid;
+    }
+
+    public void setPaid(Boolean paid) {
+        this.paid = paid;
+    }
 
     public Long getId() {
         return id;
@@ -19,20 +28,20 @@ public class Invoice {
         this.id = id;
     }
 
-    public Long getIdUser() {
-        return idUser;
+    public User getUser() {
+        return user;
     }
 
-    public void setIdUser(Long idUser) {
-        this.idUser = idUser;
+    public void setUser(User user) {
+        this.user = user;
     }
 
-    public Long getCreditCardId() {
-        return creditCardId;
+    public CreditCard getCreditCard() {
+        return creditCard;
     }
 
-    public void setCreditCardId(Long creditCardId) {
-        this.creditCardId = creditCardId;
+    public void setCreditCard(CreditCard creditCard) {
+        this.creditCard = creditCard;
     }
 
     public LocalDateTime getClosingDay() {

@@ -2,11 +2,15 @@ package com.cfinance.CFinance.presentation;
 
 import com.cfinance.CFinance.application.usecases.creditcards.AddNewCreditCardUseCase;
 import com.cfinance.CFinance.application.usecases.creditcards.AllUserCreditCardsUseCase;
+import com.cfinance.CFinance.core.domain.CreditCard;
 import com.cfinance.CFinance.infrastructure.utils.GetUserFromSecurityContextHolder;
 import com.cfinance.CFinance.presentation.dtos.request.NewCreditCardRequestDTO;
+import com.cfinance.CFinance.presentation.dtos.response.creditcard.AllCreditCardByUserDTO;
 import com.cfinance.CFinance.presentation.mappers.CreditCardPresentationMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/credit-card")
@@ -32,7 +36,9 @@ public class CreditCardPresentation {
     }
 
     @GetMapping("/find/all-by-user")
-    public ResponseEntity<?> findAllCCByUser() {
-        return ResponseEntity.ok(this.allUserCreditCardsUseCase.execute(GetUserFromSecurityContextHolder.toUserDomain()));
+    public ResponseEntity<List<AllCreditCardByUserDTO>> findAllCCByUser() {
+        List<CreditCard> creditCards = this.allUserCreditCardsUseCase.execute(GetUserFromSecurityContextHolder.toUserDomain());
+
+        return ResponseEntity.ok().body(creditCards.stream().map(creditCardPresentationMapper::domainToAllResponseDto).toList());
     }
 }

@@ -1,10 +1,7 @@
 package com.cfinance.CFinance.application.usecases.transaction;
 
 import com.cfinance.CFinance.application.usecases.interfaces.ICreateTransaction;
-import com.cfinance.CFinance.core.domain.Category;
-import com.cfinance.CFinance.core.domain.CreditCard;
-import com.cfinance.CFinance.core.domain.PaymentMethod;
-import com.cfinance.CFinance.core.domain.Transaction;
+import com.cfinance.CFinance.core.domain.*;
 import com.cfinance.CFinance.core.domain.enums.Categories;
 import com.cfinance.CFinance.core.domain.interfaces.TransactionUniqueIdentifier;
 import com.cfinance.CFinance.core.exceptions.InvalidPaymentMethod;
@@ -12,10 +9,7 @@ import com.cfinance.CFinance.core.exceptions.category.CategoryDoesNotExists;
 import com.cfinance.CFinance.core.exceptions.category.DisabledCategoryException;
 import com.cfinance.CFinance.core.exceptions.creditcard.InvalidCreditCardOwner;
 import com.cfinance.CFinance.core.exceptions.creditcard.UnavailableLimit;
-import com.cfinance.CFinance.core.gateway.CategoryGateway;
-import com.cfinance.CFinance.core.gateway.CreditCardGateway;
-import com.cfinance.CFinance.core.gateway.PaymentMethodGateway;
-import com.cfinance.CFinance.core.gateway.TransactionGateway;
+import com.cfinance.CFinance.core.gateway.*;
 import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
 
@@ -23,19 +17,24 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 
 public class CreateTransactionUseCase implements ICreateTransaction {
     private final TransactionGateway transactionGateway;
+    private final InvoiceGateway invoiceGateway;
     private final CategoryGateway categoryGateway;
     private final PaymentMethodGateway paymentMethodGateway;
     private final CreditCardGateway creditCardGateway;
     private final TransactionUniqueIdentifier transactionUniqueIdentifier;
 
+    private static final int SCALE = 2;
 
-    public CreateTransactionUseCase(TransactionGateway transactionGateway, CategoryGateway categoryGateway
+    public CreateTransactionUseCase(TransactionGateway transactionGateway, InvoiceGateway invoiceGateway, CategoryGateway categoryGateway
             , PaymentMethodGateway paymentMethodGateway, CreditCardGateway creditCardGateway, TransactionUniqueIdentifier transactionUniqueIdentifier) {
         this.transactionGateway = transactionGateway;
+        this.invoiceGateway = invoiceGateway;
         this.categoryGateway = categoryGateway;
         this.paymentMethodGateway = paymentMethodGateway;
         this.creditCardGateway = creditCardGateway;
@@ -69,12 +68,13 @@ public class CreateTransactionUseCase implements ICreateTransaction {
      */
     private void checkIsInstallment(Transaction transaction) {
         LocalDateTime now = LocalDateTime.now();
-        int scale = 2;
         CreditCard creditCard = creditCardGateway.findByIdAndUser(transaction.getCreditCard().getId(), transaction.getUser().getId());
 
         if (creditCard == null) {
             throw new InvalidCreditCardOwner();
         }
+
+        transaction.setCreditCard(creditCard);
 
         LocalDateTime nextClosingDay = creditCard.getClosingDay();
 
@@ -91,88 +91,76 @@ public class CreateTransactionUseCase implements ICreateTransaction {
         // TODO every time that a invoice is paid, it should sum at the available limit.
         creditCard.setAvailableLimit(newCreditCardAvailableLimit);
 
-        BigDecimal pricePerMonth = transaction.getValueTransaction().divide(BigDecimal.valueOf(transaction.getTotalInstallment()), scale, RoundingMode.HALF_UP);
-
-
-        List<Transaction> newInstallmentsTransactions = createAllInstallments(transaction, now, nextClosingDay, pricePerMonth);
+        List<Transaction> newInstallmentsTransactions = createAllInstallments(transaction, now, nextClosingDay, pricePerMonth(transaction));
 
         transactionGateway.saveAll(newInstallmentsTransactions);
         creditCardGateway.saveCreditCard(creditCard);
     }
 
-    private List<Transaction> createAllInstallments(Transaction transaction, LocalDateTime now, LocalDateTime nextClosingDay, BigDecimal pricePerMonth) {
-        List<Transaction> newInstallmentsTransactions = new ArrayList<>();
-        Long totalInstallment = transaction.getTotalInstallment();
-        String uniqueIdentifier = transactionUniqueIdentifier.generate();
-        /*
-         * Installment of one month only
-         */
-        if (transaction.getInstallmentNumber().equals(totalInstallment)) {
-            newInstallmentsTransactions.add(
-                    generateUnitInstallment(transaction, now, nextClosingDay, pricePerMonth, transaction.getInstallmentNumber(), totalInstallment, uniqueIdentifier)
+    private HashMap<Long, BigDecimal> pricePerMonth(Transaction transaction) {
+        HashMap<Long, BigDecimal> pricePerMonthToReturn = new HashMap<>();
+        BigDecimal transactionFullPrice = transaction.getValueTransaction();
+        if (transaction.getTotalInstallment().equals(1L)) {
+            pricePerMonthToReturn.put(1L, BigDecimal.valueOf(transaction.getValueTransaction().longValue()));
+        } else {
+            BigDecimal priceEveryMonth = transactionFullPrice.divide(BigDecimal.valueOf(transaction.getTotalInstallment()), SCALE, RoundingMode.HALF_UP);
+
+            for (long month = 1L; month <= transaction.getTotalInstallment() - 1; month++) {
+                pricePerMonthToReturn.put(month, priceEveryMonth);
+            }
+
+            BigDecimal priceLastMonth = transactionFullPrice.subtract(
+                    priceEveryMonth.multiply(BigDecimal.valueOf(transaction.getTotalInstallment() - 1)) // This will guarantee that infinite decimal is going to work
             );
-        } else {
-            createMoreThanOneInstallment(transaction, now, nextClosingDay, pricePerMonth, totalInstallment, newInstallmentsTransactions, uniqueIdentifier);
+
+            pricePerMonthToReturn.put(transaction.getTotalInstallment(), priceLastMonth);
         }
 
-
-        return newInstallmentsTransactions;
+        return pricePerMonthToReturn;
     }
 
-    /**
-     * This method is separated from {@code createAllInstallments} because it has the business logic of last installment value
-     * (If the number of total installments is greater than one)
-     *
-     * @param transaction
-     * @param now
-     * @param nextClosingDay
-     * @param pricePerMonth
-     * @param totalInstallment
-     * @param newInstallmentsTransactions
-     * @param identifier
-     */
-    private void createMoreThanOneInstallment(Transaction transaction, LocalDateTime now, LocalDateTime nextClosingDay, BigDecimal pricePerMonth
-            , Long totalInstallment, List<Transaction> newInstallmentsTransactions, String identifier) {
-        for (Long amountTransactions = 1L; amountTransactions < totalInstallment; amountTransactions++) {
-            Transaction transactionPerMonth = generateUnitInstallment(transaction, now, nextClosingDay, pricePerMonth, amountTransactions, totalInstallment, identifier);
-            nextClosingDay = transactionPerMonth.getTransactionDate();
-            newInstallmentsTransactions.add(transactionPerMonth);
-        }
 
-        /*
-         * Calculate last installment value
-         */
-        if (totalInstallment > 1) {
-            BigDecimal lastInstallmentValue = transaction.getValueTransaction().subtract(BigDecimal.valueOf(totalInstallment - 1).multiply(pricePerMonth));
+    private List<Transaction> createAllInstallments(Transaction transaction, LocalDateTime now, LocalDateTime nextClosingDay, HashMap<Long, BigDecimal> pricePerMonth) {
+        String uniqueIdentifier = transactionUniqueIdentifier.generate();
+        List<Transaction> allInstallments = new ArrayList<>();
 
-            Transaction lastMonthTransaction = generateUnitInstallment(transaction, now, nextClosingDay, lastInstallmentValue, totalInstallment, totalInstallment, identifier);
+        nextClosingDay = now.isBefore(nextClosingDay) ? nextClosingDay : nextClosingDay.plusMonths(1L);
+        for (var byMonth : pricePerMonth.entrySet()) {
+            Transaction transactionByMonth = new Transaction(transaction);
+            transactionByMonth.setValueTransaction(byMonth.getValue());
+            transactionByMonth.setInstallmentNumber(byMonth.getKey());
+            transactionByMonth.setInstallmentUUID(uniqueIdentifier);
+            transactionByMonth.setTransactionDate(nextClosingDay);
 
-            newInstallmentsTransactions.add(lastMonthTransaction);
-        }
-    }
+            checkInvoiceExistanceAndAddTransaction(transactionByMonth);
 
-    // TODO implementar aqui
-    private void checkInvoiceExistanceAndAddTransaction(Long userId, Transaction transaction) {
-
-    }
-
-    private Transaction generateUnitInstallment(Transaction transaction, LocalDateTime now, LocalDateTime nextClosingDay
-            , BigDecimal pricePerMonth, Long amountTransactions, Long totalInstallment, String uniqueIdentifier) {
-        Transaction transactionPerMonth = new Transaction(transaction);
-
-        if (now.isBefore(nextClosingDay) && amountTransactions.equals(1L)) {
-            transactionPerMonth.setTransactionDate(nextClosingDay);
-        } else {
+            allInstallments.add(transactionByMonth);
             nextClosingDay = nextClosingDay.plusMonths(1L);
-            transactionPerMonth.setTransactionDate(nextClosingDay);
         }
-        transactionPerMonth.setInstallmentNumber(amountTransactions);
-        transactionPerMonth.setTotalInstallment(totalInstallment);
-        transactionPerMonth.setValueTransaction(pricePerMonth);
-        transactionPerMonth.setInstallmentUUID(uniqueIdentifier);
 
-        return transactionPerMonth;
+        return allInstallments;
     }
+
+
+    private void checkInvoiceExistanceAndAddTransaction(Transaction transaction) {
+        Optional<Invoice> invoiceOptional = this.invoiceGateway.findInvoiceByUserIdAndCreditCardAndClosingDate(transaction.getUser().getId(), transaction.getCreditCard().getId(), transaction.getTransactionDate());
+
+        CreditCard creditCard = transaction.getCreditCard();
+
+        if (invoiceOptional.isPresent()) {
+            transaction.setInvoice(invoiceOptional.get());
+        } else {
+            Invoice newInvoice = new Invoice();
+            newInvoice.setUser(transaction.getUser());
+            newInvoice.setCreditCard(creditCard);
+            newInvoice.setClosingDay(transaction.getTransactionDate());
+            newInvoice.setDueDay(transaction.getTransactionDate().plusDays(10L)); // TODO decide what will be the logic behind due day
+            newInvoice.setPaid(Boolean.FALSE);
+            transaction.setInvoice(this.invoiceGateway.save(newInvoice));
+        }
+
+    }
+
 
     private PaymentMethod checkPaymentMethod(Long paymentId) {
         if (paymentId == null) {

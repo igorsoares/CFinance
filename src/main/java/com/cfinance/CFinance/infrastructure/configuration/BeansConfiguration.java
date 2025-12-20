@@ -4,6 +4,7 @@ import com.cfinance.CFinance.application.usecases.category.CreateCategoryUseCase
 import com.cfinance.CFinance.application.usecases.category.ListAllCategoriesByUserUseCase;
 import com.cfinance.CFinance.application.usecases.creditcards.AddNewCreditCardUseCase;
 import com.cfinance.CFinance.application.usecases.creditcards.AllUserCreditCardsUseCase;
+import com.cfinance.CFinance.application.usecases.creditcards.invoice.PayInvoiceUseCase;
 import com.cfinance.CFinance.application.usecases.interfaces.IAuthService;
 import com.cfinance.CFinance.application.usecases.interfaces.IPasswordEncrypter;
 import com.cfinance.CFinance.application.usecases.paymentmethod.ListAllPaymentMethodsUseCase;
@@ -24,9 +25,14 @@ import org.springframework.context.annotation.Configuration;
 public class BeansConfiguration {
 
     @Bean
-    public CreateTransactionUseCase createTransactionUseCase(TransactionGateway transactionGateway, CategoryGateway categoryGateway
+    public PayInvoiceUseCase payInvoiceUseCase(InvoiceGateway invoiceGateway, CreditCardGateway creditCardGateway) {
+        return new PayInvoiceUseCase(invoiceGateway, creditCardGateway);
+    }
+
+    @Bean
+    public CreateTransactionUseCase createTransactionUseCase(TransactionGateway transactionGateway, InvoiceGateway invoiceGateway, CategoryGateway categoryGateway
             , PaymentMethodGateway paymentMethodGateway, CreditCardGateway creditCardGateway, TransactionUniqueIdentifier transactionUniqueIdentifier) {
-        return new CreateTransactionUseCase(transactionGateway, categoryGateway, paymentMethodGateway, creditCardGateway, transactionUniqueIdentifier);
+        return new CreateTransactionUseCase(transactionGateway, invoiceGateway, categoryGateway, paymentMethodGateway, creditCardGateway, transactionUniqueIdentifier);
     }
 
     @Bean

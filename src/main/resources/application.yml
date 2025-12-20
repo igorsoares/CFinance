@@ -3,7 +3,7 @@ server:
 
 spring:
   profiles:
-    active: development
+    active: production
   datasource:
     url: jdbc:postgresql://localhost:5432/cfinance
     username: ${DB_USER:null}
@@ -26,6 +26,31 @@ api:
   security:
     token:
       secret: ${JWT_SECRET:jwt_secret_token}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: production
+  flyway:
+    enabled: true
+    clean-disabled: false
+    baseline-on-migrate: true
+    baseline-version: 0
+  datasource:
+    url: jdbc:postgresql://localhost:5432/cfinance
+    driverClassName: org.postgresql.Driver
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    show-sql: true
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+
 
 ---
 

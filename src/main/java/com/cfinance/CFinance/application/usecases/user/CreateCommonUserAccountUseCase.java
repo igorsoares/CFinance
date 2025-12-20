@@ -45,6 +45,4 @@ public class CreateCommonUserAccountUseCase implements ICreateUser {
         user.setCreatedAt(LocalDateTime.now());
         return this.userGateway.save(user);
     }
-
-
 }

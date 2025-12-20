@@ -2,11 +2,12 @@ package com.cfinance.CFinance.application.usecases.creditcards;
 
 import com.cfinance.CFinance.application.usecases.interfaces.IAddNewCreditCard;
 import com.cfinance.CFinance.core.domain.CreditCard;
-import com.cfinance.CFinance.core.exceptions.user.InvalidUserIdException;
 import com.cfinance.CFinance.core.exceptions.creditcard.*;
+import com.cfinance.CFinance.core.exceptions.user.InvalidUserIdException;
 import com.cfinance.CFinance.core.gateway.CreditCardGateway;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 public class AddNewCreditCardUseCase implements IAddNewCreditCard {
     private final CreditCardGateway creditCardGateway;
@@ -17,7 +18,7 @@ public class AddNewCreditCardUseCase implements IAddNewCreditCard {
 
     @Override
     public void execute(CreditCard creditCard) {
-        if(creditCard == null){
+        if (creditCard == null) {
             throw new NullableCreditCard();
         }
 
@@ -25,11 +26,11 @@ public class AddNewCreditCardUseCase implements IAddNewCreditCard {
             throw new InvalidUserIdException("Invalid user id");
         }
 
-        if (creditCard.getName().isEmpty()) {
+        if (creditCard.getName() == null || creditCard.getName().isEmpty()) {
             throw new InvalidCreditCardName();
         }
 
-        if (creditCard.getDescription().isEmpty()) {
+        if (creditCard.getDescription() == null || creditCard.getDescription().isEmpty()) {
             throw new InvalidCreditCardDescription();
         }
 
@@ -37,8 +38,14 @@ public class AddNewCreditCardUseCase implements IAddNewCreditCard {
             throw new CreditCardTotalLimitLessOrEqualZero();
         }
 
-        if (creditCard.getUsedLimit().compareTo(BigDecimal.ZERO) == -1) {
+        if (creditCard.getUsedLimit().compareTo(BigDecimal.ZERO) < 0) {
             throw new InvalidUsedLimitCreditCard();
+        }
+
+        Optional<CreditCard> creditCardOptional = creditCardGateway.findByUserAndName(creditCard.getUser().getId(), creditCard.getName());
+
+        if (creditCardOptional.isPresent()) {
+            throw new CreditCardAlreadyExists();
         }
 
         creditCardGateway.saveCreditCard(creditCard);
