@@ -37,7 +37,8 @@ This application uses the following technologies:
 
 This API is built following Clean Architecture principles, which isolates the business model (usecases) to the external framework / dependencies.
 
-![clean architecture](image.png)
+<img width="772" height="567" alt="clean architecture design" src="https://github.com/user-attachments/assets/d8418283-40ce-4f41-aece-8e1c53b47514" />
+
 
 
 # Main endpoints
