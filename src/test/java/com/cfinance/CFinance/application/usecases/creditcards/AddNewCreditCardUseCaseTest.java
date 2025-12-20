@@ -5,6 +5,7 @@ import com.cfinance.CFinance.core.domain.CreditCard;
 import com.cfinance.CFinance.core.exceptions.creditcard.CreditCardTotalLimitLessOrEqualZero;
 import com.cfinance.CFinance.core.exceptions.creditcard.InvalidCreditCardDescription;
 import com.cfinance.CFinance.core.exceptions.creditcard.InvalidCreditCardName;
+import com.cfinance.CFinance.core.domain.User;
 import com.cfinance.CFinance.core.exceptions.creditcard.NullableCreditCard;
 import com.cfinance.CFinance.core.exceptions.user.InvalidUserIdException;
 import com.cfinance.CFinance.core.gateway.CreditCardGateway;
