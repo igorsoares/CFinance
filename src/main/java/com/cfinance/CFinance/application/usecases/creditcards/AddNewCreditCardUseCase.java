@@ -38,7 +38,7 @@ public class AddNewCreditCardUseCase implements IAddNewCreditCard {
             throw new CreditCardTotalLimitLessOrEqualZero();
         }
 
-        if (creditCard.getUsedLimit().compareTo(BigDecimal.ZERO) == -1) {
+        if (creditCard.getUsedLimit().compareTo(BigDecimal.ZERO) < 0) {
             throw new InvalidUsedLimitCreditCard();
         }
 

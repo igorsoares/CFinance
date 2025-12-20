@@ -32,6 +32,7 @@ public class SecurityConfiguration {
                         authorize.requestMatchers("/admin/**").hasRole("ADMIN")
                                 .requestMatchers("/api/auth/**").permitAll()
                                 .requestMatchers("/swagger-ui/**").permitAll()
+                                .requestMatchers("/v3/api-docs").permitAll()
                                 .anyRequest().authenticated()
                 )
                 .addFilterBefore(securityFilterPerRequest, UsernamePasswordAuthenticationFilter.class)

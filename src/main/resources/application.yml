@@ -27,6 +27,10 @@ api:
     token:
       secret: ${JWT_SECRET:jwt_secret_token}
 
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+
 ---
 
 spring:

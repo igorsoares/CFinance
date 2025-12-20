@@ -6,6 +6,7 @@ import com.cfinance.CFinance.core.domain.User;
 import com.cfinance.CFinance.core.views.UserAuthenticated;
 import com.cfinance.CFinance.presentation.dtos.request.CommonUserRegisterRequestDTO;
 import com.cfinance.CFinance.presentation.dtos.request.UserAuthenticationRequestDTO;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,6 +26,10 @@ public class AuthPresentation {
         this.createCommonUserAccountUseCase = createCommonUserAccountUseCase;
     }
 
+    @Operation(
+            summary = "Login endpoint (username and password)",
+            description = "Login endpoint (username and password) which returns a JWT token"
+    )
     @PostMapping("/login")
     public ResponseEntity<UserAuthenticated> login(@RequestBody UserAuthenticationRequestDTO userAuthenticationRequestDTO) {
         UserAuthenticated userAuthenticated = authenticationUseCase.execute(userAuthenticationRequestDTO.username(), userAuthenticationRequestDTO.password());
