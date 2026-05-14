@@ -3,12 +3,7 @@ server:
 
 spring:
   profiles:
-    active: production
-  datasource:
-    url: jdbc:postgresql://localhost:5432/cfinance
-    username: ${DB_USER:null}
-    password: ${DB_PASSWORD:null}
-    driver-class-name: org.postgresql.Driver
+    active: ${PROFILE:development}
 
   jpa:
     hibernate:
@@ -43,10 +38,10 @@ spring:
     baseline-on-migrate: true
     baseline-version: 0
   datasource:
-    url: jdbc:postgresql://localhost:5432/cfinance
+    url: ${DB_URL}
     driverClassName: org.postgresql.Driver
-    username: ${DB_USER:postgres}
-    password: ${DB_PASSWORD:postgres}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
   jpa:
     show-sql: true
     database-platform: org.hibernate.dialect.PostgreSQLDialect
