@@ -55,7 +55,7 @@ public class TransactionPresentation {
 
     @GetMapping
     public ResponseEntity<List<TransactionResponseDTO>> findAllTransactionsCurrentMonth() {
-        List<Transaction> transactions = getCurrentMonthTransactionsUseCase.execute(null);
+        List<Transaction> transactions = getCurrentMonthTransactionsUseCase.execute(GetUserFromSecurityContextHolder.toUserDomain());
         if (transactions.isEmpty()) {
             return ResponseEntity.ok(new ArrayList<>());
         }

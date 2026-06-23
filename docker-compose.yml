@@ -1,15 +1,25 @@
 services:
   postgresql:
-    image: postgres:latest
+    image: postgres:18
+    container_name: cfinance-db
     ports:
       - '5432:5432'
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: cfinance
+    volumes:
+      - cfinance:/var/lib/postgresql
     restart: always
 
-  app:
-    build: .
-    depends_on:
-      - postgresql
+  cfinance:
+    image: cfinance:1.0
+    restart: always
+    env_file:
+      - .env-docker
+    ports:
+      - "1234:1234"
+
+volumes:
+  cfinance:
+    external: true

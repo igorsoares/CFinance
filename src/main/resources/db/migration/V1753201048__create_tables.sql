@@ -1,6 +1,14 @@
-DROP TYPE IF EXISTS transactions_type;
-
-create type transactions_type as enum('EXPENSE','INCOME');
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_type
+        WHERE typname = 'transactions_type'
+    ) THEN
+        CREATE TYPE transactions_type AS ENUM ('EXPENSE', 'INCOME');
+    END IF;
+END
+$$;
 
 create table if not exists users(
 	id BIGSERIAL primary key,
@@ -10,7 +18,20 @@ create table if not exists users(
 	created_at timestamp default current_timestamp
 );
 
-CREATE SEQUENCE category_seq START WITH 17 INCREMENT BY 1;
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_class
+        WHERE relkind = 'S'
+          AND relname = 'category_seq'
+    ) THEN
+        CREATE SEQUENCE category_seq
+        START WITH 17
+        INCREMENT BY 1;
+    END IF;
+END
+$$;
 
 CREATE TABLE if not exists category (
     id INT PRIMARY KEY DEFAULT nextval('category_seq'),
@@ -80,7 +101,7 @@ insert into payment_method(id, name, description) values
 (1,'Debit card', 'Debit card'),
 (2,'Pix', 'Pix is an instant payment method launched by the Brazilian Central Bank to facilitate the transfer of funds between individuals and legal entities.'),
 (3,'Cash', 'Cash'),
-(4,'Credit card', 'Credit card');
+(4,'Credit card', 'Credit card') on conflict do nothing;
 
 -- Inserting default categories for expenses
 INSERT INTO category (id, name, description) VALUES
@@ -93,7 +114,7 @@ INSERT INTO category (id, name, description) VALUES
 (7,'Education', 'Courses, books, school supplies'),
 (8,'Clothing', 'Clothes, shoes, accessories'),
 (9,'Services', 'Internet, phone, streaming, etc.'),
-(10,'Other Expenses', 'Miscellaneous uncategorized expenses');
+(10,'Other Expenses', 'Miscellaneous uncategorized expenses') on conflict do nothing;
 
 -- Inserting default categories for income
 INSERT INTO category (id, name, description) VALUES
@@ -102,4 +123,4 @@ INSERT INTO category (id, name, description) VALUES
 (13,'Investments', 'Investment income'),
 (14,'Sales', 'Sale of products or services'),
 (15,'Gifts', 'Money received as a gift'),
-(16,'Other Income', 'Miscellaneous uncategorized income');
+(16,'Other Income', 'Miscellaneous uncategorized income') on conflict do nothing;
