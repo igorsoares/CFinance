@@ -2,10 +2,13 @@ FROM maven:3.9.6-eclipse-temurin-21 AS build
 
 WORKDIR /app
 
-COPY src /app/src
 COPY pom.xml /app
 
-RUN mvn -e clean install -DskipTests
+RUN mvn dependency:go-offline
+
+COPY src /app/src
+
+RUN mvn -e package -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
 

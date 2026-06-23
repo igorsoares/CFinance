@@ -16,6 +16,6 @@ public class GetCurrentMonthTransactionsUseCase implements IGetCurrentMonthTrans
 
     @Override
     public List<Transaction> execute(User user) {
-        return transactionGateway.findAllTransactionsCurrentMonth(null);
+        return transactionGateway.findAllTransactionsCurrentMonth(user.getId());
     }
 }

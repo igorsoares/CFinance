@@ -14,6 +14,7 @@ services:
 
   cfinance:
     image: cfinance:1.0
+    restart: always
     env_file:
       - .env-docker
     ports:
